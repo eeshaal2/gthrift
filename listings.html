@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Browse listings — GThrift</title>
+  <meta name="description" content="Browse reviewed gaming item listings with prices in PKR. Filter by game, type and budget.">
+  <meta name="theme-color" content="#0b0d14">
+  <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main>
+    <div class="page-hero">
+      <div class="container">
+        <span class="eyebrow">Marketplace</span>
+        <h1>Browse listings</h1>
+        <p>Every listing is reviewed before it goes live. Prices are fixed in PKR. Message us on any listing to ask questions before you buy.</p>
+      </div>
+    </div>
+
+    <section style="padding-top:2.5rem">
+      <div class="container browse">
+        <aside class="card filters" aria-label="Filters">
+          <h3>Filter</h3>
+          <div class="field">
+            <label for="q">Search</label>
+            <input id="q" type="search" placeholder="e.g. Redline, Invoker">
+          </div>
+          <div class="field">
+            <label for="game">Game</label>
+            <select id="game"><option value="">All games</option></select>
+          </div>
+          <div class="field">
+            <label for="type">Item type</label>
+            <select id="type"><option value="">All types</option></select>
+          </div>
+          <div class="form-row" style="gap:.6rem">
+            <div class="field"><label for="min">Min (Rs.)</label><input id="min" type="number" min="0" step="100" placeholder="0"></div>
+            <div class="field"><label for="max">Max (Rs.)</label><input id="max" type="number" min="0" step="100" placeholder="Any"></div>
+          </div>
+          <label class="check"><input id="avail" type="checkbox" checked> Hide sold items</label>
+          <button class="btn btn-ghost btn-sm" id="reset" type="button">Reset filters</button>
+        </aside>
+
+        <div>
+          <div class="results-bar">
+            <span class="muted" id="count"></span>
+            <select id="sort" aria-label="Sort">
+              <option value="new">Newest first</option>
+              <option value="low">Price: low to high</option>
+              <option value="high">Price: high to low</option>
+            </select>
+          </div>
+          <div id="sample-note"></div>
+          <div class="grid grid-3" id="results"></div>
+          <div class="card empty" id="empty" hidden>
+            <h3>No listings match your filters</h3>
+            <p>Can't find what you want? Tell us and we'll ask our sellers.</p>
+            <a class="btn btn-primary btn-sm" href="contact.html?topic=request">Request an item</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/listings-data.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/db.js"></script>
+  <script>
+    (async function () {
+      document.getElementById("count").textContent = "Loading…";
+      const data = await GT.loadListings();
+      const $ = (id) => document.getElementById(id);
+      const uniq = (k) => [...new Set(data.map((l) => l[k]))].sort();
+      uniq("game").forEach((g) => $("game").add(new Option(g, g)));
+      uniq("type").forEach((t) => $("type").add(new Option(t, t)));
+
+      // Pre-fill from URL, e.g. listings.html?game=Dota%202
+      const params = new URLSearchParams(location.search);
+      ["q", "game", "type"].forEach((k) => params.get(k) && ($(k).value = params.get(k)));
+
+      if (data.some((l) => l.sample)) {
+        $("sample-note").innerHTML = `<div class="notice" style="margin-bottom:1.25rem"><strong>Heads up:</strong> listings marked <span class="badge badge-sample">Sample</span> show how GThrift listings look. They are examples, not items for sale yet.</div>`;
+      }
+
+      function render() {
+        const q = $("q").value.trim().toLowerCase();
+        const min = Number($("min").value) || 0;
+        const max = Number($("max").value) || Infinity;
+        let list = data.filter(
+          (l) =>
+            (!q || [l.title, l.game, l.type, l.description].join(" ").toLowerCase().includes(q)) &&
+            (!$("game").value || l.game === $("game").value) &&
+            (!$("type").value || l.type === $("type").value) &&
+            l.price >= min && l.price <= max &&
+            (!$("avail").checked || l.status !== "sold")
+        );
+        const s = $("sort").value;
+        list.sort((a, b) =>
+          s === "low" ? a.price - b.price : s === "high" ? b.price - a.price : (b.listedOn || "").localeCompare(a.listedOn || "")
+        );
+        $("results").innerHTML = list.map(GT.card).join("");
+        $("count").textContent = list.length + (list.length === 1 ? " listing" : " listings");
+        $("empty").hidden = list.length > 0;
+      }
+
+      ["q", "game", "type", "min", "max", "avail", "sort"].forEach((id) => $(id).addEventListener("input", render));
+      $("reset").addEventListener("click", () => {
+        ["q", "game", "type", "min", "max"].forEach((id) => ($(id).value = ""));
+        $("avail").checked = true;
+        render();
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>

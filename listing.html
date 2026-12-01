@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Listing — GThrift</title>
+  <meta name="theme-color" content="#0b0d14">
+  <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main>
+    <section style="padding-top:2.5rem">
+      <div class="container" id="root"></div>
+    </section>
+
+    <section class="section-alt" id="related-wrap" hidden>
+      <div class="container">
+        <h2>More from this game</h2>
+        <div class="grid grid-4" id="related"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/listings-data.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/db.js"></script>
+  <script>
+    (async function () {
+      const root = document.getElementById("root");
+      const esc = GT.esc, pkr = GT.pkr;
+      root.innerHTML = `<p class="muted">Loading listing…</p>`;
+      const id = new URLSearchParams(location.search).get("id");
+      const l = await GT.loadListing(id);
+
+      if (!l) {
+        root.innerHTML = `<div class="card empty"><h2>Listing not found</h2><p>It may have been sold or removed.</p><a class="btn btn-primary" href="listings.html">Browse listings</a></div>`;
+        return;
+      }
+
+      const code = l.code || l.id;
+      document.title = `${l.title} — ${pkr(l.price)} — GThrift`;
+      const months = (s) => {
+        if (!s) return "";
+        const [y, m] = s.split("-").map(Number);
+        return new Date(y, m - 1).toLocaleDateString("en-GB", { month: "short", year: "numeric" });
+      };
+      const canBuy = l.status === "available";
+      const canAsk = l.status !== "sold";
+
+      root.innerHTML = `
+        <div class="crumbs"><a href="listings.html">Listings</a> / <a href="listings.html?game=${encodeURIComponent(l.game)}">${esc(l.game)}</a> / ${esc(l.title)}</div>
+        <div class="detail">
+          <div>
+            <div class="thumb card">${GT.thumb(l)}</div>
+            ${l.sample ? `<div class="notice" style="margin-top:1rem"><strong>Sample listing.</strong> This shows how listings on GThrift look. It is not an item for sale yet.</div>` : ""}
+            <div style="margin-top:1.75rem">
+              <div class="meta"><span>${esc(l.game)}</span><span class="dot">•</span><span>${esc(l.type)}</span>${l.platform ? `<span class="dot">•</span><span>${esc(l.platform)}</span>` : ""}</div>
+              <h1 style="font-size:clamp(1.7rem,3.5vw,2.4rem);margin-top:.4rem">${esc(l.title)}</h1>
+              <p class="muted" style="white-space:pre-line">${esc(l.description)}</p>
+              ${l.features && l.features.length ? `<h3 style="margin-top:1.5rem">Key details</h3><ul class="tick-list">${l.features.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
+              <h3 style="margin-top:1.75rem">Listing information</h3>
+              <dl class="kv">
+                <dt>Listing ID</dt><dd>${esc(code)}</dd>
+                <dt>Delivery</dt><dd>${esc(l.delivery || "Agreed through GThrift")}</dd>
+                <dt>Listed on</dt><dd>${esc(l.listedOn)}</dd>
+                <dt>Status</dt><dd>${GT.statusBadge(l.status)}</dd>
+              </dl>
+            </div>
+          </div>
+
+          <aside>
+            <div class="card pad">
+              <div class="muted small">Price</div>
+              <div class="price" style="font-size:2.2rem">${pkr(l.price)}</div>
+              <p class="muted small" style="margin:.25rem 0 1.25rem">Buyer pays the listed price. Any payment charges are told to you before you pay.</p>
+              ${canBuy
+                ? `<a class="btn btn-primary btn-block" href="#enquire">Order / enquire</a>
+                   <a class="btn btn-wa btn-block" style="margin-top:.6rem" target="_blank" rel="noopener" href="${GT.waLink(`Hi GThrift, I'm interested in listing ${code}: ${l.title} (${pkr(l.price)}).`)}">Ask on WhatsApp</a>`
+                : `<button class="btn btn-ghost btn-block" disabled>${l.status === "sold" ? "This item is sold" : "Reserved for a buyer"}</button>
+                   <a class="btn btn-ghost btn-block" style="margin-top:.6rem" href="contact.html?topic=request">Request something similar</a>`}
+            </div>
+
+            <div class="card pad">
+              <h3>Seller</h3>
+              <dl class="kv">
+                <dt>Name</dt><dd>${esc(l.seller?.name || "GThrift seller")}</dd>
+                <dt>On GThrift since</dt><dd>${esc(months(l.seller?.since))}</dd>
+                <dt>Completed sales</dt><dd>${Number(l.seller?.completedSales || 0)}</dd>
+              </dl>
+              <p class="muted small" style="margin:1rem 0 0">Sales history counts completed GThrift orders only. Contact details are shared through GThrift for your safety.</p>
+            </div>
+
+            ${canAsk ? `
+            <div class="card pad" id="enquire">
+              <h3>${canBuy ? "Order or ask a question" : "Ask about this listing"}</h3>
+              <form class="form" id="enq-form" data-gt-form="Listing enquiry ${esc(code)}" data-success="Thanks! We'll contact you on WhatsApp shortly to confirm the details.">
+                <input type="hidden" name="Listing" value="${esc(code)} — ${esc(l.title)} (${pkr(l.price)})">
+                <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off">
+                <div class="field"><label for="e-name">Your name</label><input id="e-name" name="Name" required maxlength="80" autocomplete="name"></div>
+                <div class="field"><label for="e-phone">WhatsApp number</label><input id="e-phone" name="WhatsApp" type="tel" required minlength="7" maxlength="20" placeholder="03XX XXXXXXX" autocomplete="tel"></div>
+                <div class="field"><label for="e-intent">I want to</label>
+                  <select id="e-intent" name="Intent">
+                    ${canBuy ? `<option>Buy this item at the listed price</option>` : ""}
+                    <option>Ask a question first</option>
+                  </select>
+                </div>
+                <div class="field"><label for="e-msg">Message</label><textarea id="e-msg" name="Message" maxlength="1500" placeholder="e.g. Can you share the inspect link?" style="min-height:90px"></textarea></div>
+                <button class="btn btn-primary" type="submit">Send</button>
+                <p class="form-status" role="status"></p>
+              </form>
+            </div>` : ""}
+
+            <div class="notice warn small"><strong>Stay safe:</strong> only pay through the payment details GThrift gives you, and never share your account password or Steam Guard codes with anyone.</div>
+          </aside>
+        </div>`;
+
+      const form = document.getElementById("enq-form");
+      if (form) {
+        // With a database, save the enquiry so it appears in the admin panel and seller dashboard.
+        if (GT.dbEnabled && !l.sample) {
+          form.gtHandler = async (d, setStatus) => {
+            const sb = await GT.db();
+            const { error } = await sb.from("enquiries").insert({
+              listing_id: Number(l.id),
+              buyer_name: d.Name,
+              buyer_whatsapp: d.WhatsApp,
+              intent: d.Intent || "",
+              message: d.Message || ""
+            });
+            if (error) {
+              console.error(error);
+              setStatus("Couldn't send right now. Please try again, or message us on WhatsApp.", false);
+              return;
+            }
+            GT.notifyTeam(`New enquiry on ${code}`, d);
+            form.reset();
+            setStatus(form.dataset.success, true);
+          };
+        }
+        GT.wireForms(root);
+      }
+
+      const all = await GT.loadListings();
+      const rel = all.filter((x) => x.game === l.game && x.id !== l.id && x.status !== "sold").slice(0, 4);
+      if (rel.length) {
+        document.getElementById("related").innerHTML = rel.map(GT.card).join("");
+        document.getElementById("related-wrap").hidden = false;
+      }
+    })();
+  </script>
+</body>
+</html>

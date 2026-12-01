@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact — GThrift</title>
+  <meta name="description" content="Contact GThrift on WhatsApp or email. Questions, item requests, complaints and partnerships.">
+  <meta name="theme-color" content="#0b0d14">
+  <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main>
+    <div class="page-hero">
+      <div class="container">
+        <span class="eyebrow">Contact</span>
+        <h1>Talk to a real person</h1>
+        <p>Questions about buying, selling, an order or a complaint? We usually reply within a few hours, in English or Urdu.</p>
+      </div>
+    </div>
+
+    <section style="padding-top:2.5rem">
+      <div class="container detail">
+        <div class="card pad">
+          <h2 style="font-size:1.5rem">Send us a message</h2>
+          <form class="form" data-gt-form="Contact form" data-success="Thanks! We got your message and will reply soon.">
+            <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off">
+            <div class="form-row">
+              <div class="field"><label for="c-name">Name</label><input id="c-name" name="Name" required autocomplete="name"></div>
+              <div class="field"><label for="c-phone">WhatsApp number</label><input id="c-phone" name="WhatsApp" type="tel" required placeholder="03XX XXXXXXX" autocomplete="tel"></div>
+            </div>
+            <div class="form-row">
+              <div class="field"><label for="c-email">Email <span class="muted">(optional)</span></label><input id="c-email" name="Email" type="email" autocomplete="email"></div>
+              <div class="field"><label for="c-topic">Topic</label>
+                <select id="c-topic" name="Topic">
+                  <option value="question">General question</option>
+                  <option value="request">Request an item I can't find</option>
+                  <option value="selling">Help with selling</option>
+                  <option value="order">About an order</option>
+                  <option value="complaint">Complaint</option>
+                  <option value="partnership">Partnership / creators</option>
+                </select>
+              </div>
+            </div>
+            <div class="field"><label for="c-order">Order or listing ID <span class="muted">(if any)</span></label><input id="c-order" name="Order or listing ID" placeholder="e.g. gt-001"></div>
+            <div class="field"><label for="c-msg">Message</label><textarea id="c-msg" name="Message" required></textarea></div>
+            <button class="btn btn-primary" type="submit">Send message</button>
+            <p class="form-status" role="status"></p>
+          </form>
+        </div>
+
+        <aside>
+          <div class="card pad">
+            <h3>Fastest: WhatsApp</h3>
+            <p class="muted small">Message us directly for quick questions.</p>
+            <a class="btn btn-wa btn-block" id="wa" target="_blank" rel="noopener">Chat on WhatsApp</a>
+          </div>
+          <div class="card pad">
+            <h3>Email</h3>
+            <a id="mail"></a>
+          </div>
+          <div class="card pad">
+            <h3>Support hours</h3>
+            <p class="muted small" style="margin:0">Every day, 11am – 11pm PKT</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/listings-data.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/db.js"></script>
+  <script>
+    (function () {
+      const C = window.GTHRIFT_CONFIG;
+      document.getElementById("wa").href = GT.waLink("Hi GThrift! ");
+      const m = document.getElementById("mail");
+      m.href = "mailto:" + C.email;
+      m.textContent = C.email;
+      const topic = new URLSearchParams(location.search).get("topic");
+      if (topic) document.getElementById("c-topic").value = topic;
+    })();
+  </script>
+</body>
+</html>

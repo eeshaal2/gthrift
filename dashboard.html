@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Seller dashboard — GThrift</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0b0d14">
+  <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="container" style="min-height:70vh">
+    <div class="gate" id="gate"><p class="muted">Loading your dashboard…</p></div>
+
+    <div id="app" hidden>
+      <div class="dash-head">
+        <div>
+          <span class="eyebrow">Seller dashboard</span>
+          <h1 id="hello">Welcome</h1>
+        </div>
+        <div class="hero-cta" style="margin:0">
+          <a class="btn btn-ghost btn-sm" href="admin.html" id="admin-link" hidden>Admin panel</a>
+          <button class="btn btn-ghost btn-sm" id="signout">Sign out</button>
+          <button class="btn btn-primary btn-sm" id="new-btn">+ New listing</button>
+        </div>
+      </div>
+
+      <div class="stat-row" style="margin-bottom:2rem">
+        <div class="card stat"><strong id="st-live">0</strong><span>Live listings</span></div>
+        <div class="card stat"><strong id="st-pending">0</strong><span>Waiting for review</span></div>
+        <div class="card stat"><strong id="st-sold">0</strong><span>Items sold</span></div>
+        <div class="card stat"><strong id="st-earn">Rs. 0</strong><span>Your earnings (after fee)</span></div>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="active" data-tab="listings">My listings <span class="count" id="c-listings">0</span></button>
+        <button data-tab="enquiries">Enquiries <span class="count" id="c-enquiries">0</span></button>
+        <button data-tab="orders">Orders <span class="count" id="c-orders">0</span></button>
+        <button data-tab="profile">Profile</button>
+      </div>
+
+      <section class="tab-panel" id="tab-listings" style="padding:0 0 3rem">
+        <div class="card table-wrap"><table class="data"><thead><tr><th>Item</th><th>Price</th><th>Status</th><th>Updated</th><th></th></tr></thead><tbody id="t-listings"></tbody></table></div>
+        <p class="muted small" style="margin-top:1rem">New and edited listings are reviewed by the GThrift team, usually within 24 hours. Listings with an active order are locked.</p>
+      </section>
+
+      <section class="tab-panel" id="tab-enquiries" hidden style="padding:0 0 3rem">
+        <div class="notice small" style="margin-bottom:1rem">For everyone's safety, GThrift handles buyer contact. When a buyer is ready to order, we'll message you on WhatsApp with the order ID.</div>
+        <div class="card table-wrap"><table class="data"><thead><tr><th>Date</th><th>Listing</th><th>Buyer</th><th>Message</th><th>Status</th></tr></thead><tbody id="t-enquiries"></tbody></table></div>
+      </section>
+
+      <section class="tab-panel" id="tab-orders" hidden style="padding:0 0 3rem">
+        <div class="card table-wrap"><table class="data"><thead><tr><th>Order</th><th>Listing</th><th>Price</th><th>GThrift fee</th><th>You receive</th><th>Status</th><th>Date</th></tr></thead><tbody id="t-orders"></tbody></table></div>
+        <p class="muted small" style="margin-top:1rem">You're paid after the buyer confirms delivery. Order steps: awaiting payment → paid → delivered → completed.</p>
+      </section>
+
+      <section class="tab-panel" id="tab-profile" hidden style="padding:0 0 3rem">
+        <form class="card pad form" id="profile-form" style="max-width:620px">
+          <div class="field"><label for="pf-email">Email</label><input id="pf-email" disabled></div>
+          <div class="field"><label for="pf-name">Full name</label><input id="pf-name" required maxlength="80"></div>
+          <div class="form-row">
+            <div class="field"><label for="pf-phone">WhatsApp number</label><input id="pf-phone" type="tel" required maxlength="20"></div>
+            <div class="field"><label for="pf-city">City</label><input id="pf-city" maxlength="60"></div>
+          </div>
+          <p class="muted small" style="margin:0">Buyers only see your first name and last initial. Your number is never shown publicly.</p>
+          <div class="hero-cta" style="margin:0">
+            <button class="btn btn-primary" type="submit">Save profile</button>
+            <a class="btn btn-ghost" href="login.html?mode=reset" id="pw-link">Change password</a>
+          </div>
+          <p class="form-status" role="status"></p>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <!-- Listing editor -->
+  <dialog id="editor">
+    <div class="dialog-head"><h2 id="ed-title">New listing</h2><button class="close-x" type="button" data-close aria-label="Close">×</button></div>
+    <form class="form dialog-body" id="listing-form">
+      <div class="notice warn small" id="ed-rereview" hidden>Saving changes sends this listing back for review. It will be hidden from buyers until it's approved again.</div>
+      <div class="notice warn small" id="ed-note" hidden></div>
+      <div class="form-row">
+        <div class="field"><label for="l-game">Game</label><input id="l-game" required maxlength="60" list="games" placeholder="e.g. Counter-Strike 2"></div>
+        <div class="field"><label for="l-type">Item type</label>
+          <select id="l-type" required>
+            <option value="">Choose…</option>
+            <option>In-game item</option><option>Game key</option><option>Top-up</option>
+            <option value="Account">Account (only if the publisher allows)</option><option>Other</option>
+          </select>
+        </div>
+      </div>
+      <datalist id="games"><option value="Counter-Strike 2"><option value="Dota 2"><option value="Team Fortress 2"><option value="Rust"></datalist>
+      <div class="field"><label for="l-title">Listing title</label><input id="l-title" required minlength="3" maxlength="100" placeholder="e.g. AK-47 | Redline (Field-Tested)"></div>
+      <div class="form-row">
+        <div class="field"><label for="l-platform">Platform</label><input id="l-platform" maxlength="40" placeholder="e.g. Steam"></div>
+        <div class="field"><label for="l-delivery">Delivery method</label><input id="l-delivery" maxlength="120" placeholder="e.g. Steam trade offer"></div>
+      </div>
+      <div class="field">
+        <label for="l-price">Price (PKR)</label>
+        <div class="input-pkr"><input id="l-price" type="number" min="50" step="50" required inputmode="numeric"></div>
+        <div class="hint" id="l-fee"></div>
+      </div>
+      <div class="field"><label for="l-desc">Description</label><textarea id="l-desc" required minlength="10" maxlength="3000" placeholder="Condition, wear/float, rarity, anything a buyer should know."></textarea></div>
+      <div class="field"><label for="l-features">Key details <span class="muted">(one per line, optional)</span></label><textarea id="l-features" style="min-height:80px" placeholder="Float: 0.21&#10;No stickers&#10;Tradable immediately"></textarea></div>
+      <div class="field">
+        <label for="l-image">Cover image <span class="muted">(JPG/PNG/WebP, max 3 MB)</span></label>
+        <input id="l-image" type="file" accept="image/jpeg,image/png,image/webp">
+        <img id="l-image-preview" class="img-preview" alt="" hidden>
+      </div>
+      <div class="field"><label for="l-shots">Screenshot / proof links <span class="muted">(only the GThrift team sees these)</span></label><input id="l-shots" maxlength="1000" placeholder="Steam inventory link, inspect link, Google Drive…"></div>
+      <div id="ed-checks" class="grid" style="gap:.6rem">
+        <label class="check"><input type="checkbox" required> <span>I own this item and have the right to sell it.</span></label>
+        <label class="check"><input type="checkbox" required> <span>To my knowledge, the game publisher allows this item to be sold or transferred.</span></label>
+      </div>
+      <div class="hero-cta" style="margin:0">
+        <button class="btn btn-primary" type="submit" id="ed-submit">Submit for review</button>
+        <button class="btn btn-ghost" type="button" data-close>Cancel</button>
+      </div>
+      <p class="form-status" role="status"></p>
+    </form>
+  </dialog>
+
+  <footer id="site-footer"></footer>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/db.js"></script>
+  <script src="assets/js/dashboard.js"></script>
+</body>
+</html>

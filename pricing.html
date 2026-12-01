@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fees — GThrift</title>
+  <meta name="description" content="GThrift fees: free listings and a flat 8% commission only on completed sales.">
+  <meta name="theme-color" content="#0b0d14">
+  <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main>
+    <div class="page-hero">
+      <div class="container">
+        <span class="eyebrow">Fees</span>
+        <h1>One fee. Only when you sell.</h1>
+        <p>No listing fees, no subscriptions, no surprises. Sellers pay a flat <span data-pct>8%</span> commission on completed sales. Buyers pay the listed price.</p>
+      </div>
+    </div>
+
+    <section>
+      <div class="container">
+        <div class="stat-row">
+          <div class="card stat"><strong>Rs. 0</strong><span>to list an item</span></div>
+          <div class="card stat"><strong data-pct>8%</strong><span>on completed sales</span></div>
+          <div class="card stat"><strong>Rs. 0</strong><span>if it doesn't sell</span></div>
+          <div class="card stat"><strong>PKR</strong><span>every price, no dollar conversion</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-alt">
+      <div class="container grid grid-2" style="gap:3rem;align-items:center">
+        <div>
+          <h2>Work out your payout</h2>
+          <p class="muted">Enter a price to see what GThrift keeps and what you receive. If a payment method has its own charge (for example a bank or wallet transfer fee), we tell you before you accept the order.</p>
+          <div class="table-wrap card" style="margin-top:1.5rem">
+            <table class="compare">
+              <thead><tr><th>Sale price</th><th>GThrift fee</th><th>You receive</th></tr></thead>
+              <tbody id="examples"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card fee-calc" data-fee-calc>
+          <label for="calc-price">Selling price</label>
+          <div class="input-pkr"><input id="calc-price" type="number" min="0" step="100" value="10000" inputmode="numeric"></div>
+          <div class="fee-rows">
+            <div class="fee-row"><span>Selling price</span><span data-out="price"></span></div>
+            <div class="fee-row"><span>GThrift fee (<span data-pct>8%</span>)</span><span data-out="fee"></span></div>
+            <div class="fee-row"><span>You receive</span><span data-out="net"></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <div class="section-head">
+          <h2>How GThrift compares</h2>
+          <p class="muted">Each option has its place. Here's where we aim to be different.</p>
+        </div>
+        <div class="table-wrap card">
+          <table class="compare">
+            <thead><tr><th></th><th>Facebook / WhatsApp groups</th><th>International marketplaces</th><th>GThrift</th></tr></thead>
+            <tbody>
+              <tr><td>Prices in PKR</td><td class="no">Usually, but unstructured</td><td class="no">Mostly USD</td><td class="yes">Always</td></tr>
+              <tr><td>Listing fee</td><td class="no">Free</td><td class="no">Varies</td><td class="yes">Free</td></tr>
+              <tr><td>Fees made clear upfront</td><td class="no">No platform</td><td class="no">Can be hard to work out</td><td class="yes">Flat <span data-pct>8%</span>, shown before you list</td></tr>
+              <tr><td>Searchable, organised listings</td><td class="no">Posts get buried</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+              <tr><td>Listings reviewed</td><td class="no">Rarely</td><td class="yes">Varies</td><td class="yes">Every listing</td></tr>
+              <tr><td>Simple local sign-up</td><td class="yes">Yes</td><td class="no">ID checks, foreign payouts</td><td class="yes">Name + WhatsApp</td></tr>
+              <tr><td>Local support</td><td class="no">None</td><td class="no">Email tickets</td><td class="yes">WhatsApp, English &amp; Urdu</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-alt">
+      <div class="container faq" style="max-width:820px">
+        <h2>Fee questions</h2>
+        <details><summary>Who pays the 8%?</summary><p>The seller. It's taken from the sale price when the order is completed. Buyers pay the listed price.</p></details>
+        <details><summary>When is the fee charged?</summary><p>Only when a sale is completed through GThrift's order process. If your item doesn't sell, or you remove the listing, you pay nothing.</p></details>
+        <details><summary>Are there any other charges?</summary><p>Some payment methods charge a transfer fee. If one applies to your order, we tell you the amount before you agree to the order. We never add charges afterwards.</p></details>
+        <details><summary>Will the fee change?</summary><p>The <span data-pct>8%</span> rate is our launch price. If it ever changes, we'll announce it in advance, and it won't apply to orders already agreed.</p></details>
+      </div>
+    </section>
+
+    <section>
+      <div class="container">
+        <div class="cta-band">
+          <h2>Ready to sell?</h2>
+          <p>It's free to list. You only pay when it sells.</p>
+          <div class="hero-cta"><a class="btn btn-primary" href="sell.html">List an item</a></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/listings-data.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/db.js"></script>
+  <script>
+    document.getElementById("examples").innerHTML = [2000, 5000, 10000, 25000]
+      .map((p) => {
+        const fee = Math.round(p * GT.rate);
+        return `<tr><td>${GT.pkr(p)}</td><td>${GT.pkr(fee)}</td><td class="yes">${GT.pkr(p - fee)}</td></tr>`;
+      })
+      .join("");
+  </script>
+</body>
+</html>

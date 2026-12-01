@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin — GThrift</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0b0d14">
+  <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="container" style="min-height:70vh">
+    <div class="gate" id="gate"><p class="muted">Loading admin panel…</p></div>
+
+    <div id="app" hidden>
+      <div class="dash-head">
+        <div>
+          <span class="eyebrow">GThrift team</span>
+          <h1>Admin panel</h1>
+        </div>
+        <div class="hero-cta" style="margin:0">
+          <button class="btn btn-ghost btn-sm" id="export">Export orders (CSV)</button>
+          <a class="btn btn-ghost btn-sm" href="dashboard.html">My seller dashboard</a>
+          <button class="btn btn-ghost btn-sm" id="reload">↻ Refresh</button>
+        </div>
+      </div>
+
+      <div class="stat-row" style="margin-bottom:1rem">
+        <div class="card stat"><strong id="k-sellers">0</strong><span>Registered sellers</span></div>
+        <div class="card stat"><strong id="k-live">0</strong><span>Live listings</span></div>
+        <div class="card stat"><strong id="k-completed">0</strong><span>Completed orders</span></div>
+        <div class="card stat"><strong id="k-revenue">Rs. 0</strong><span>Commission earned</span></div>
+      </div>
+      <p class="muted small" style="margin-bottom:2rem">Total sales value (GMV) from completed orders: <strong id="k-gmv">Rs. 0</strong> · Buyers who completed an order: <strong id="k-buyers">0</strong> · New enquiries: <strong id="k-new">0</strong></p>
+
+      <div class="tabs" role="tablist">
+        <button class="active" data-tab="review">Review queue <span class="count" id="c-review">0</span></button>
+        <button data-tab="enquiries">Enquiries <span class="count" id="c-enquiries">0</span></button>
+        <button data-tab="orders">Orders <span class="count" id="c-orders">0</span></button>
+        <button data-tab="listings">All listings <span class="count" id="c-listings">0</span></button>
+        <button data-tab="sellers">Sellers <span class="count" id="c-sellers">0</span></button>
+      </div>
+
+      <section class="tab-panel" id="tab-review" style="padding:0 0 3rem"><div id="review"></div></section>
+
+      <section class="tab-panel" id="tab-enquiries" hidden style="padding:0 0 3rem">
+        <div class="card table-wrap"><table class="data"><thead><tr><th>Date</th><th>Listing</th><th>Buyer</th><th>Message</th><th>Status</th><th></th></tr></thead><tbody id="t-enquiries"></tbody></table></div>
+      </section>
+
+      <section class="tab-panel" id="tab-orders" hidden style="padding:0 0 3rem">
+        <div class="card table-wrap"><table class="data"><thead><tr><th>Order</th><th>Listing</th><th>Seller</th><th>Buyer</th><th>Price</th><th>Fee</th><th>Payout</th><th>Status</th><th>Payment ref</th></tr></thead><tbody id="t-orders"></tbody></table></div>
+        <p class="muted small" style="margin-top:1rem">Flow: <strong>awaiting payment</strong> (listing reserved) → <strong>paid</strong> → <strong>delivered</strong> → <strong>completed</strong> (listing marked sold, counts as revenue). Cancelled/refunded puts the listing back on sale.</p>
+      </section>
+
+      <section class="tab-panel" id="tab-listings" hidden style="padding:0 0 3rem">
+        <div class="card table-wrap"><table class="data"><thead><tr><th>Item</th><th>Seller</th><th>Price</th><th>Status</th><th>Created</th></tr></thead><tbody id="t-listings"></tbody></table></div>
+      </section>
+
+      <section class="tab-panel" id="tab-sellers" hidden style="padding:0 0 3rem">
+        <div class="card table-wrap"><table class="data"><thead><tr><th>Name</th><th>WhatsApp</th><th>City</th><th>Listings</th><th>Completed sales</th><th>Joined</th><th>Role</th></tr></thead><tbody id="t-sellers"></tbody></table></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Create order -->
+  <dialog id="order-dlg">
+    <div class="dialog-head"><h2>Create order</h2><button class="close-x" type="button" data-close aria-label="Close">×</button></div>
+    <form class="form dialog-body" id="order-form">
+      <div class="notice small" id="od-summary"></div>
+      <div class="form-row">
+        <div class="field"><label for="od-buyer">Buyer name</label><input id="od-buyer" required maxlength="80"></div>
+        <div class="field"><label for="od-phone">Buyer WhatsApp</label><input id="od-phone" maxlength="20"></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label for="od-price">Agreed price (PKR)</label><div class="input-pkr"><input id="od-price" type="number" min="1" required></div><div class="hint" id="od-fee"></div></div>
+        <div class="field"><label for="od-ref">Payment reference <span class="muted">(optional)</span></label><input id="od-ref" maxlength="120" placeholder="e.g. JazzCash TID"></div>
+      </div>
+      <div class="field"><label for="od-notes">Notes <span class="muted">(optional)</span></label><textarea id="od-notes" maxlength="1000" style="min-height:70px"></textarea></div>
+      <div class="hero-cta" style="margin:0">
+        <button class="btn btn-primary" type="submit">Create order &amp; reserve listing</button>
+        <button class="btn btn-ghost" type="button" data-close>Cancel</button>
+      </div>
+      <p class="form-status" role="status"></p>
+    </form>
+  </dialog>
+
+  <footer id="site-footer"></footer>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/db.js"></script>
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>

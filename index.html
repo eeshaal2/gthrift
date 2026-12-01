@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GThrift — Buy &amp; sell gaming items in Pakistan</title>
+  <meta name="description" content="GThrift is a Pakistan-focused marketplace for eligible gaming items. Free listings, prices in PKR, a flat 8% fee only when you sell, and local support.">
+  <meta property="og:title" content="GThrift — Pakistan's thrift store for gaming items">
+  <meta property="og:description" content="List eligible gaming items for free. Pay a flat 8% only when you sell. Prices in PKR.">
+  <meta name="theme-color" content="#0b0d14">
+  <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">Made for Pakistani gamers</span>
+          <h1>Your old gaming items deserve a <span class="grad">fair price.</span></h1>
+          <p class="lead">GThrift is a simple, organised marketplace for eligible gaming items. List for free, set your price in PKR, and pay a flat <span data-pct>8%</span> only when you actually sell.</p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="sell.html">Sell your item →</a>
+            <a class="btn btn-ghost" href="listings.html">Browse listings</a>
+          </div>
+          <ul class="hero-points">
+            <li>Free listings</li>
+            <li>Prices in PKR</li>
+            <li>Every listing reviewed</li>
+            <li>Local WhatsApp support</li>
+          </ul>
+        </div>
+        <div class="hero-visual">
+          <div id="hero-card"></div>
+          <div class="float-tag">
+            <span class="muted small">You sell for Rs. 10,000</span>
+            <strong>You get Rs. 9,200</strong>
+            <span class="muted small">Flat <span data-pct>8%</span> fee. No listing charges.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROBLEM / VALUE -->
+    <section class="section-alt">
+      <div class="container">
+        <div class="section-head center">
+          <span class="eyebrow">Why GThrift</span>
+          <h2>Better than selling through scattered group posts</h2>
+          <p class="muted">Facebook and WhatsApp groups bury your post, attract lowball offers and offer buyers no way to compare. International sites are complicated and priced in dollars. We fixed the basics.</p>
+        </div>
+        <div class="grid grid-3">
+          <div class="card pad feature"><div class="icon">₨</div><h3>Clear PKR pricing</h3><p>Every listing shows a fixed price in Rupees. Buyers compare like-for-like, sellers stop haggling with Rs. 500 offers.</p></div>
+          <div class="card pad feature"><div class="icon">%</div><h3>One simple fee</h3><p>Listing is free. We take a flat <span data-pct>8%</span> only on a completed sale. No hidden charges, no monthly plans.</p></div>
+          <div class="card pad feature"><div class="icon">✓</div><h3>Reviewed listings</h3><p>Our team checks each listing for missing details, suspicious claims and publisher rules before it goes live.</p></div>
+          <div class="card pad feature"><div class="icon">⌕</div><h3>Organised search</h3><p>Filter by game, item type and budget. No more scrolling through hundreds of posts to find one skin.</p></div>
+          <div class="card pad feature"><div class="icon">✆</div><h3>Local support</h3><p>Talk to a real person on WhatsApp in English or Urdu. We help sellers write good listings and buyers ask the right questions.</p></div>
+          <div class="card pad feature"><div class="icon">★</div><h3>Earned reputation</h3><p>Seller history is built from completed GThrift orders only. No fake reviews, no bought badges.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LATEST LISTINGS -->
+    <section>
+      <div class="container">
+        <div class="results-bar">
+          <div>
+            <span class="eyebrow">Fresh on GThrift</span>
+            <h2 style="margin:0">Latest listings</h2>
+          </div>
+          <a class="btn btn-ghost btn-sm" href="listings.html">View all →</a>
+        </div>
+        <div class="grid grid-4" id="latest"></div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">How it works</span>
+          <h2>From listing to payout in four steps</h2>
+        </div>
+        <div class="steps">
+          <div class="card step"><h3>Submit your item</h3><p>Fill in the short form with the game, item, price and screenshots. Takes about 3 minutes.</p></div>
+          <div class="card step"><h3>We review it</h3><p>We check details and publisher rules, then publish your listing, usually within 24 hours.</p></div>
+          <div class="card step"><h3>Buyer places an order</h3><p>Buyers enquire or order through GThrift. We record every order with an ID.</p></div>
+          <div class="card step"><h3>Deliver &amp; get paid</h3><p>Once the buyer confirms delivery, you receive the sale price minus the <span data-pct>8%</span> fee.</p></div>
+        </div>
+        <p style="margin-top:1.5rem"><a href="how-it-works.html">See the full buyer and seller process →</a></p>
+      </div>
+    </section>
+
+    <!-- FEE CALCULATOR -->
+    <section>
+      <div class="container grid grid-2" style="align-items:center;gap:3rem">
+        <div>
+          <span class="eyebrow">Transparent fees</span>
+          <h2>Know exactly what you'll receive</h2>
+          <p class="muted">No listing fee. No fee if your item doesn't sell. A flat <span data-pct>8%</span> commission on completed sales, and any payment charges are disclosed before you agree to an order.</p>
+          <a class="btn btn-ghost" href="pricing.html">Read the fee policy</a>
+        </div>
+        <div class="card fee-calc" data-fee-calc>
+          <label for="calc-price">Your selling price</label>
+          <div class="input-pkr"><input id="calc-price" type="number" min="0" step="100" value="7000" inputmode="numeric"></div>
+          <div class="fee-rows">
+            <div class="fee-row"><span>Selling price</span><span data-out="price"></span></div>
+            <div class="fee-row"><span>GThrift fee (<span data-pct>8%</span>)</span><span data-out="fee"></span></div>
+            <div class="fee-row"><span>You receive</span><span data-out="net"></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHAT WE ACCEPT -->
+    <section class="section-alt">
+      <div class="container grid grid-2" style="gap:3rem">
+        <div>
+          <span class="eyebrow">Play by the rules</span>
+          <h2>We only list items that can be legitimately traded</h2>
+          <p class="muted">Many publishers ban account selling. Listing those puts buyers and sellers at risk of bans. So we start with categories where trading is allowed, and add more only after checking the rules.</p>
+          <a href="rules.html">Read our listing rules →</a>
+        </div>
+        <div class="grid grid-2">
+          <div class="card pad"><h3 class="grad">Accepted</h3><ul class="tick-list muted small"><li>Tradable in-game items (e.g. Steam-tradable skins)</li><li>Unused game keys with proof of purchase</li><li>Other items where the publisher permits transfer</li></ul></div>
+          <div class="card pad"><h3 style="color:var(--red)">Not accepted</h3><ul class="tick-list cross-list muted small"><li>Accounts from publishers that ban selling</li><li>Stolen, shared or recovered accounts</li><li>Cheats, hacks, boosting or exploits</li></ul></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section>
+      <div class="container">
+        <div class="cta-band">
+          <h2>Got items collecting dust in your inventory?</h2>
+          <p>List them on GThrift for free. We'll help you write the listing and find a buyer.</p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="sell.html">List an item for free</a>
+            <a class="btn btn-ghost" href="contact.html">Talk to us</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/listings-data.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/db.js"></script>
+  <script>
+    (async function () {
+      const all = (await GT.loadListings()).slice().sort((a, b) => (b.listedOn || "").localeCompare(a.listedOn || ""));
+      const live = all.filter((l) => l.status !== "sold");
+      const latest = document.getElementById("latest");
+      latest.innerHTML = live.length
+        ? live.slice(0, 4).map(GT.card).join("")
+        : `<div class="card empty" style="grid-column:1/-1">New listings are being reviewed. <a href="sell.html">Be one of the first sellers →</a></div>`;
+      const hero = document.getElementById("hero-card");
+      if (live[0]) hero.innerHTML = GT.card(live[0]);
+    })();
+  </script>
+</body>
+</html>

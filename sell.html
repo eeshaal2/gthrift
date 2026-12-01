@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sell your gaming item — GThrift</title>
+  <meta name="description" content="List your eligible gaming item on GThrift for free. Set your price in PKR and pay a flat 8% only when it sells.">
+  <meta name="theme-color" content="#0b0d14">
+  <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main>
+    <div class="page-hero">
+      <div class="container">
+        <span class="eyebrow">For sellers</span>
+        <h1>List your item for free</h1>
+        <p>Tell us about your item. We review it, help polish the listing, and publish it, usually within 24 hours. You only pay <span data-pct>8%</span> if it sells.</p>
+      </div>
+    </div>
+
+    <section style="padding-top:2.5rem">
+      <div class="container detail">
+        <form class="form" id="sell-form" data-gt-form="New seller listing" data-success="Listing submitted! We'll review it and message you on WhatsApp within 24 hours.">
+          <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off">
+
+          <fieldset>
+            <legend>About you</legend>
+            <div class="form-row">
+              <div class="field"><label for="s-name">Full name</label><input id="s-name" name="Seller name" required autocomplete="name"></div>
+              <div class="field"><label for="s-phone">WhatsApp number</label><input id="s-phone" name="WhatsApp" type="tel" required placeholder="03XX XXXXXXX" autocomplete="tel"></div>
+            </div>
+            <div class="form-row">
+              <div class="field"><label for="s-email">Email <span class="muted">(optional)</span></label><input id="s-email" name="Email" type="email" autocomplete="email"></div>
+              <div class="field"><label for="s-city">City</label><input id="s-city" name="City" placeholder="e.g. Lahore"></div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Your item</legend>
+            <div class="form-row">
+              <div class="field"><label for="s-game">Game</label><input id="s-game" name="Game" required placeholder="e.g. Counter-Strike 2" list="games"></div>
+              <div class="field"><label for="s-type">Item type</label>
+                <select id="s-type" name="Item type" required>
+                  <option value="">Choose…</option>
+                  <option>In-game item</option>
+                  <option>Game key</option>
+                  <option>Top-up</option>
+                  <option>Account (only if publisher allows)</option>
+                  <option>Other</option>
+                </select>
+              </div>
+            </div>
+            <datalist id="games">
+              <option value="Counter-Strike 2"><option value="Dota 2"><option value="Team Fortress 2"><option value="Rust">
+            </datalist>
+            <div class="field"><label for="s-title">Listing title</label><input id="s-title" name="Title" required maxlength="80" placeholder="e.g. AK-47 | Redline (Field-Tested)"></div>
+            <div class="form-row">
+              <div class="field"><label for="s-platform">Platform</label><input id="s-platform" name="Platform" placeholder="e.g. Steam, PC, Android"></div>
+              <div class="field"><label for="s-delivery">How will you deliver it?</label><input id="s-delivery" name="Delivery" placeholder="e.g. Steam trade offer"></div>
+            </div>
+            <div class="field">
+              <label for="s-desc">Description</label>
+              <textarea id="s-desc" name="Description" required placeholder="Condition, wear/float, rarity, anything a buyer should know."></textarea>
+              <div class="hint">Honest, detailed listings sell faster. Don't leave out anything a buyer would want to know.</div>
+            </div>
+            <div class="field">
+              <label for="s-shots">Screenshot links</label>
+              <input id="s-shots" name="Screenshots" placeholder="Google Drive / Imgur / Steam inventory link">
+              <div class="hint">No link? Leave blank. We'll ask you to send screenshots on WhatsApp during review.</div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Price</legend>
+            <div class="field">
+              <label for="s-price">Asking price (PKR)</label>
+              <div class="input-pkr"><input id="s-price" name="Price (PKR)" type="number" min="100" step="50" required inputmode="numeric" placeholder="7000"></div>
+            </div>
+            <div class="fee-rows card pad" style="margin:0">
+              <div class="fee-row"><span>Buyer pays</span><span id="p-price">Rs. 0</span></div>
+              <div class="fee-row"><span>GThrift fee (<span data-pct>8%</span>, only if sold)</span><span id="p-fee">Rs. 0</span></div>
+              <div class="fee-row"><span>You receive</span><span id="p-net">Rs. 0</span></div>
+            </div>
+          </fieldset>
+
+          <div class="grid" style="gap:.6rem">
+            <label class="check"><input type="checkbox" name="Owns item" value="Yes" required> <span>I own this item and have the right to sell it.</span></label>
+            <label class="check"><input type="checkbox" name="Publisher rules" value="Yes" required> <span>To my knowledge, selling or transferring this item is allowed by the game publisher's rules.</span></label>
+            <label class="check"><input type="checkbox" name="Agrees to fee" value="Yes" required> <span>I agree to the GThrift <a href="rules.html" target="_blank">listing rules</a> and the <span data-pct>8%</span> fee on a completed sale.</span></label>
+          </div>
+
+          <button class="btn btn-primary" type="submit">Submit listing for review</button>
+          <p class="form-status" role="status"></p>
+        </form>
+
+        <aside>
+          <div class="card pad">
+            <h3>What happens next</h3>
+            <ol class="timeline" style="margin-top:1rem">
+              <li><h3>Review</h3><p>We check your details and the publisher rules.</p></li>
+              <li><h3>Go live</h3><p>Your listing is published, and we share it in our communities.</p></li>
+              <li><h3>Order</h3><p>We contact you when a buyer orders.</p></li>
+              <li><h3>Get paid</h3><p>Deliver the item. After the buyer confirms, you're paid minus <span data-pct>8%</span>.</p></li>
+            </ol>
+          </div>
+          <div class="card pad">
+            <h3>Listing tips</h3>
+            <ul class="tick-list muted small">
+              <li>Use the exact in-game name in the title</li>
+              <li>Add clear screenshots or an inspect link</li>
+              <li>Check similar listings to price fairly</li>
+              <li>Reply quickly when buyers have questions</li>
+            </ul>
+          </div>
+          <div class="notice warn small"><strong>We won't accept:</strong> accounts from publishers that ban selling, stolen or shared accounts, cheats or boosting. <a href="rules.html#prohibited">Full list</a>.</div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/listings-data.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/db.js"></script>
+  <script>
+    // With seller accounts enabled, listings are created from the dashboard instead of this form.
+    (async function () {
+      if (!GT.dbEnabled) return;
+      const f = document.getElementById("sell-form");
+      const box = document.createElement("div");
+      box.className = "card pad";
+      box.innerHTML = `<p class="muted">Loading…</p>`;
+      f.replaceWith(box);
+      const s = await GT.session().catch(() => null);
+      box.innerHTML = s
+        ? `<h2 style="font-size:1.5rem">You're signed in</h2>
+           <p class="muted">Add your item from your seller dashboard. You'll see its review status there, plus enquiries and orders.</p>
+           <a class="btn btn-primary" href="dashboard.html#new">Add a listing</a>`
+        : `<h2 style="font-size:1.5rem">Create your free seller account</h2>
+           <p class="muted">It takes one minute: your name, WhatsApp number, email and a password. Then add listings, track their review status and see enquiries and orders in your dashboard.</p>
+           <div class="hero-cta" style="margin:1.25rem 0 0">
+             <a class="btn btn-primary" href="login.html?mode=signup">Create seller account</a>
+             <a class="btn btn-ghost" href="login.html">I already have an account</a>
+           </div>
+           <ul class="tick-list muted small" style="margin-top:1.5rem">
+             <li>Free to list. Pay <span>${GT.pct}</span> only when you sell</li>
+             <li>Upload a photo and edit your listings any time</li>
+             <li>See every enquiry and order on your items</li>
+           </ul>`;
+    })();
+  </script>
+  <script>
+    (function () {
+      if (!document.getElementById("s-price")) return;
+      const f = document.getElementById("sell-form");
+      const price = document.getElementById("s-price");
+      const render = () => {
+        const p = Math.max(0, Number(price.value) || 0);
+        const fee = Math.round(p * GT.rate);
+        document.getElementById("p-price").textContent = GT.pkr(p);
+        document.getElementById("p-fee").textContent = GT.pkr(fee);
+        document.getElementById("p-net").textContent = GT.pkr(p - fee);
+      };
+      price.addEventListener("input", render);
+      f.addEventListener("gt-reset", render);
+      render();
+    })();
+  </script>
+</body>
+</html>
