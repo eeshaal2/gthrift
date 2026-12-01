@@ -59,7 +59,7 @@
             <p class="muted small">Message us directly for quick questions.</p>
             <a class="btn btn-wa btn-block" id="wa" target="_blank" rel="noopener">Chat on WhatsApp</a>
           </div>
-          <div class="card pad">
+          <div class="card pad" id="mail-card" hidden>
             <h3>Email</h3>
             <a id="mail"></a>
           </div>
@@ -82,9 +82,12 @@
     (function () {
       const C = window.GTHRIFT_CONFIG;
       document.getElementById("wa").href = GT.waLink("Hi GThrift! ");
-      const m = document.getElementById("mail");
-      m.href = "mailto:" + C.email;
-      m.textContent = C.email;
+      if (C.email) {
+        const m = document.getElementById("mail");
+        m.href = "mailto:" + C.email;
+        m.textContent = C.email;
+        document.getElementById("mail-card").hidden = false;
+      }
       const topic = new URLSearchParams(location.search).get("topic");
       if (topic) document.getElementById("c-topic").value = topic;
     })();

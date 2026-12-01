@@ -121,7 +121,8 @@
         </div>
         <div>
           <h4>Get in touch</h4>
-          <a href="mailto:${GT.esc(C.email)}">${GT.esc(C.email)}</a>
+          <a href="${GT.waLink("Hi GThrift!")}" target="_blank" rel="noopener">WhatsApp: +${GT.esc(C.whatsappNumber)}</a>
+          ${C.email ? `<a href="mailto:${GT.esc(C.email)}">${GT.esc(C.email)}</a>` : ""}
           ${socials}
         </div>
       </div>
