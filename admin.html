@@ -25,47 +25,79 @@
         </div>
         <div class="hero-cta" style="margin:0">
           <button class="btn btn-ghost btn-sm" id="export">Export orders (CSV)</button>
-          <button class="btn btn-ghost btn-sm" id="signout">Sign out</button>
           <button class="btn btn-ghost btn-sm" id="reload">↻ Refresh</button>
+          <button class="btn btn-ghost btn-sm" id="signout">Sign out</button>
         </div>
       </div>
 
       <div class="stat-row" style="margin-bottom:1rem">
-        <div class="card stat"><strong id="k-sellers">0</strong><span>Registered sellers (excl. team)</span></div>
+        <div class="card stat"><strong id="k-users">0</strong><span>Registered users (excl. team)</span></div>
         <div class="card stat"><strong id="k-live">0</strong><span>Live listings</span></div>
         <div class="card stat"><strong id="k-completed">0</strong><span>Completed orders</span></div>
         <div class="card stat"><strong id="k-revenue">Rs. 0</strong><span>Commission earned</span></div>
       </div>
-      <p class="muted small" style="margin-bottom:2rem">Total sales value (GMV) from completed orders: <strong id="k-gmv">Rs. 0</strong> · Buyers who completed an order: <strong id="k-buyers">0</strong> · New enquiries: <strong id="k-new">0</strong></p>
+      <p class="muted small" style="margin-bottom:2rem">Sales value (GMV) of completed orders: <strong id="k-gmv">Rs. 0</strong> · Unique buyers: <strong id="k-buyers">0</strong> · Sellers with listings: <strong id="k-sellers">0</strong> · Reviews: <strong id="k-reviews">0</strong></p>
 
       <div class="tabs" role="tablist">
-        <button class="active" data-tab="review">Review queue <span class="count" id="c-review">0</span></button>
-        <button data-tab="enquiries">Enquiries <span class="count" id="c-enquiries">0</span></button>
+        <button class="active" data-tab="review">Listing review <span class="count" id="c-review">0</span></button>
+        <button data-tab="msgreview">Message review <span class="count" id="c-msgreview">0</span></button>
+        <button data-tab="threads">Conversations <span class="count" id="c-threads">0</span></button>
         <button data-tab="orders">Orders <span class="count" id="c-orders">0</span></button>
         <button data-tab="listings">All listings <span class="count" id="c-listings">0</span></button>
-        <button data-tab="sellers">Users <span class="count" id="c-sellers">0</span></button>
+        <button data-tab="users">Users <span class="count" id="c-users">0</span></button>
+        <button data-tab="reviews">Reviews <span class="count" id="c-reviews">0</span></button>
       </div>
 
       <section class="tab-panel" id="tab-review" style="padding:0 0 3rem"><div id="review"></div></section>
 
-      <section class="tab-panel" id="tab-enquiries" hidden style="padding:0 0 3rem">
-        <div class="card table-wrap"><table class="data"><thead><tr><th>Date</th><th>Listing</th><th>Buyer</th><th>Message</th><th>Status</th><th></th></tr></thead><tbody id="t-enquiries"></tbody></table></div>
+      <section class="tab-panel" id="tab-msgreview" hidden style="padding:0 0 3rem">
+        <p class="muted small" style="margin-top:0">Buyer messages wait here. Approve to forward to the seller, or reject with a reason the buyer will see. Watch for phone numbers, outside payment requests and abuse.</p>
+        <div id="msgreview"></div>
+      </section>
+
+      <section class="tab-panel" id="tab-threads" hidden style="padding:0 0 3rem">
+        <div class="card table-wrap"><table class="data"><thead><tr><th>Updated</th><th>Listing</th><th>Buyer</th><th>Seller</th><th>Type</th><th>State</th></tr></thead><tbody id="t-threads"></tbody></table></div>
+        <p class="muted small" style="margin-top:1rem">Click a conversation to read it, post as GThrift team, create an order, or close it.</p>
       </section>
 
       <section class="tab-panel" id="tab-orders" hidden style="padding:0 0 3rem">
         <div class="card table-wrap"><table class="data"><thead><tr><th>Order</th><th>Listing</th><th>Seller</th><th>Buyer</th><th>Price</th><th>Fee</th><th>Payout</th><th>Status</th><th>Payment ref</th></tr></thead><tbody id="t-orders"></tbody></table></div>
-        <p class="muted small" style="margin-top:1rem">Flow: <strong>awaiting payment</strong> (listing reserved) → <strong>paid</strong> → <strong>delivered</strong> → <strong>completed</strong> (listing marked sold, counts as revenue). Cancelled/refunded puts the listing back on sale.</p>
+        <p class="muted small" style="margin-top:1rem">Flow: <strong>awaiting payment</strong> (listing reserved) → <strong>paid</strong> → <strong>delivered</strong> → <strong>completed</strong> (listing sold, commission counted, both sides can review). Cancelled/refunded puts the listing back on sale.</p>
       </section>
 
       <section class="tab-panel" id="tab-listings" hidden style="padding:0 0 3rem">
         <div class="card table-wrap"><table class="data"><thead><tr><th>Item</th><th>Seller</th><th>Price</th><th>Status</th><th>Created</th></tr></thead><tbody id="t-listings"></tbody></table></div>
       </section>
 
-      <section class="tab-panel" id="tab-sellers" hidden style="padding:0 0 3rem">
-        <div class="card table-wrap"><table class="data"><thead><tr><th>Name</th><th>WhatsApp</th><th>City</th><th>Listings</th><th>Completed sales</th><th>Joined</th><th>Role</th></tr></thead><tbody id="t-sellers"></tbody></table></div>
+      <section class="tab-panel" id="tab-users" hidden style="padding:0 0 3rem">
+        <div class="card table-wrap"><table class="data"><thead><tr><th>Name</th><th>WhatsApp</th><th>City</th><th>Listings</th><th>Sold</th><th>Bought</th><th>Seller rating</th><th>Buyer rating</th><th>Joined</th><th>Role</th></tr></thead><tbody id="t-users"></tbody></table></div>
+      </section>
+
+      <section class="tab-panel" id="tab-reviews" hidden style="padding:0 0 3rem">
+        <div class="card table-wrap"><table class="data"><thead><tr><th>Date</th><th>Order</th><th>From</th><th>To</th><th>Rating</th><th>Comment</th><th></th></tr></thead><tbody id="t-reviews"></tbody></table></div>
       </section>
     </div>
   </main>
+
+  <!-- Conversation -->
+  <dialog id="thread-dlg">
+    <div class="dialog-head"><h2 id="th-title">Conversation</h2><button class="close-x" type="button" data-close aria-label="Close">×</button></div>
+    <div class="dialog-body">
+      <div class="thread-meta" id="th-meta"></div>
+      <div class="chat" id="th-chat"></div>
+      <form class="reply-box" id="th-form">
+        <textarea id="th-body" maxlength="2000" placeholder="Message both buyer and seller as GThrift team…"></textarea>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap">
+          <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+            <button class="btn btn-primary btn-xs" type="button" id="th-order">Create order</button>
+            <button class="btn btn-ghost btn-xs" type="button" id="th-close">Close conversation</button>
+          </div>
+          <button class="btn btn-primary btn-sm" type="submit">Send as GThrift team</button>
+        </div>
+        <p class="form-status" role="status"></p>
+      </form>
+    </div>
+  </dialog>
 
   <!-- Create order -->
   <dialog id="order-dlg">
@@ -73,14 +105,10 @@
     <form class="form dialog-body" id="order-form">
       <div class="notice small" id="od-summary"></div>
       <div class="form-row">
-        <div class="field"><label for="od-buyer">Buyer name</label><input id="od-buyer" required maxlength="80"></div>
-        <div class="field"><label for="od-phone">Buyer WhatsApp</label><input id="od-phone" maxlength="20"></div>
-      </div>
-      <div class="form-row">
         <div class="field"><label for="od-price">Agreed price (PKR)</label><div class="input-pkr"><input id="od-price" type="number" min="1" required></div><div class="hint" id="od-fee"></div></div>
         <div class="field"><label for="od-ref">Payment reference <span class="muted">(optional)</span></label><input id="od-ref" maxlength="120" placeholder="e.g. JazzCash TID"></div>
       </div>
-      <div class="field"><label for="od-notes">Notes <span class="muted">(optional)</span></label><textarea id="od-notes" maxlength="1000" style="min-height:70px"></textarea></div>
+      <div class="field"><label for="od-notes">Internal notes <span class="muted">(optional)</span></label><textarea id="od-notes" maxlength="1000" style="min-height:70px"></textarea></div>
       <div class="hero-cta" style="margin:0">
         <button class="btn btn-primary" type="submit">Create order &amp; reserve listing</button>
         <button class="btn btn-ghost" type="button" data-close>Cancel</button>
@@ -94,6 +122,7 @@
   <script src="assets/js/config.js"></script>
   <script src="assets/js/main.js"></script>
   <script src="assets/js/db.js"></script>
+  <script src="assets/js/chat.js"></script>
   <script src="assets/js/admin.js"></script>
 </body>
 </html>

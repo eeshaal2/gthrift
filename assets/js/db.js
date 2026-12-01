@@ -36,7 +36,14 @@
     description: r.description,
     features: r.features || [],
     image: r.image_url || "",
-    seller: { name: r.seller_name || "GThrift seller", since: (r.seller_since || "").slice(0, 7), completedSales: r.seller_completed_sales || 0 },
+    images: (r.images && r.images.length ? r.images : r.image_url ? [r.image_url] : []),
+    seller: {
+      name: r.seller_name || "GThrift seller",
+      since: (r.seller_since || "").slice(0, 7),
+      completedSales: r.seller_completed_sales || 0,
+      rating: r.seller_rating,
+      reviewCount: r.seller_review_count || 0
+    },
     status: r.status === "approved" ? "available" : r.status,
     listedOn: (r.approved_at || r.created_at || "").slice(0, 10),
     sample: false
@@ -86,7 +93,7 @@
       .then((p) => {
         if (!p) return;
         document.querySelectorAll("[data-account-link]").forEach((a) => {
-          a.textContent = p.role === "admin" ? "Admin panel" : "Dashboard";
+          a.textContent = p.role === "admin" ? "Admin panel" : "My account";
           a.href = GT.homeFor(p);
         });
       })

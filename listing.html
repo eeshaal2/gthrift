@@ -15,7 +15,7 @@
 
   <main>
     <section style="padding-top:2.5rem">
-      <div class="container" id="root"></div>
+      <div class="container" id="root"><p class="muted">Loading listing…</p></div>
     </section>
 
     <section class="section-alt" id="related-wrap" hidden>
@@ -32,11 +32,11 @@
   <script src="assets/js/listings-data.js"></script>
   <script src="assets/js/main.js"></script>
   <script src="assets/js/db.js"></script>
+  <script src="assets/js/chat.js"></script>
   <script>
     (async function () {
       const root = document.getElementById("root");
       const esc = GT.esc, pkr = GT.pkr;
-      root.innerHTML = `<p class="muted">Loading listing…</p>`;
       const id = new URLSearchParams(location.search).get("id");
       const l = await GT.loadListing(id);
 
@@ -52,14 +52,19 @@
         const [y, m] = s.split("-").map(Number);
         return new Date(y, m - 1).toLocaleDateString("en-GB", { month: "short", year: "numeric" });
       };
-      const canBuy = l.status === "available";
-      const canAsk = l.status !== "sold";
+      const live = GT.dbEnabled && !l.sample;
+      const imgs = l.images && l.images.length ? l.images : l.image ? [l.image] : [];
+
+      const gallery = imgs.length
+        ? `<div class="gallery-main"><img id="g-main" src="${esc(imgs[0])}" alt="${esc(l.title)}"></div>
+           ${imgs.length > 1 ? `<div class="gallery-thumbs">${imgs.map((u, i) => `<button type="button" data-img="${i}" class="${i ? "" : "active"}"><img src="${esc(u)}" alt="Screenshot ${i + 1}" loading="lazy"></button>`).join("")}</div>` : ""}`
+        : `<div class="thumb card" style="aspect-ratio:16/9">${GT.thumb(l)}</div>`;
 
       root.innerHTML = `
         <div class="crumbs"><a href="listings.html">Listings</a> / <a href="listings.html?game=${encodeURIComponent(l.game)}">${esc(l.game)}</a> / ${esc(l.title)}</div>
         <div class="detail">
           <div>
-            <div class="thumb card">${GT.thumb(l)}</div>
+            ${gallery}
             ${l.sample ? `<div class="notice" style="margin-top:1rem"><strong>Sample listing.</strong> This shows how listings on GThrift look. It is not an item for sale yet.</div>` : ""}
             <div style="margin-top:1.75rem">
               <div class="meta"><span>${esc(l.game)}</span><span class="dot">•</span><span>${esc(l.type)}</span>${l.platform ? `<span class="dot">•</span><span>${esc(l.platform)}</span>` : ""}</div>
@@ -73,6 +78,7 @@
                 <dt>Listed on</dt><dd>${esc(l.listedOn)}</dd>
                 <dt>Status</dt><dd>${GT.statusBadge(l.status)}</dd>
               </dl>
+              ${live ? `<h3 style="margin-top:2rem">Reviews of this seller</h3><div id="reviews" class="card pad"><p class="muted small">Loading…</p></div>` : ""}
             </div>
           </div>
 
@@ -81,71 +87,118 @@
               <div class="muted small">Price</div>
               <div class="price" style="font-size:2.2rem">${pkr(l.price)}</div>
               <p class="muted small" style="margin:.25rem 0 1.25rem">Buyer pays the listed price. Any payment charges are told to you before you pay.</p>
-              ${canBuy
-                ? `<a class="btn btn-primary btn-block" href="#enquire">Order / enquire</a>
-                   <a class="btn btn-wa btn-block" style="margin-top:.6rem" target="_blank" rel="noopener" href="${GT.waLink(`Hi GThrift, I'm interested in listing ${code}: ${l.title} (${pkr(l.price)}).`)}">Ask on WhatsApp</a>`
-                : `<button class="btn btn-ghost btn-block" disabled>${l.status === "sold" ? "This item is sold" : "Reserved for a buyer"}</button>
-                   <a class="btn btn-ghost btn-block" style="margin-top:.6rem" href="contact.html?topic=request">Request something similar</a>`}
+              <div id="actions"></div>
             </div>
 
             <div class="card pad">
               <h3>Seller</h3>
               <dl class="kv">
                 <dt>Name</dt><dd>${esc(l.seller?.name || "GThrift seller")}</dd>
-                <dt>On GThrift since</dt><dd>${esc(months(l.seller?.since))}</dd>
+                ${live ? `<dt>Rating</dt><dd>${GT.stars(l.seller.rating, l.seller.reviewCount)}</dd>` : ""}
                 <dt>Completed sales</dt><dd>${Number(l.seller?.completedSales || 0)}</dd>
+                <dt>On GThrift since</dt><dd>${esc(months(l.seller?.since))}</dd>
               </dl>
-              <p class="muted small" style="margin:1rem 0 0">Sales history counts completed GThrift orders only. Contact details are shared through GThrift for your safety.</p>
+              <p class="muted small" style="margin:1rem 0 0">Ratings and sales come from completed GThrift orders only. All messages go through GThrift for your safety.</p>
             </div>
 
-            ${canAsk ? `
-            <div class="card pad" id="enquire">
-              <h3>${canBuy ? "Order or ask a question" : "Ask about this listing"}</h3>
-              <form class="form" id="enq-form" data-gt-form="Listing enquiry ${esc(code)}" data-success="Thanks! We'll contact you on WhatsApp shortly to confirm the details.">
-                <input type="hidden" name="Listing" value="${esc(code)} — ${esc(l.title)} (${pkr(l.price)})">
-                <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off">
-                <div class="field"><label for="e-name">Your name</label><input id="e-name" name="Name" required maxlength="80" autocomplete="name"></div>
-                <div class="field"><label for="e-phone">WhatsApp number</label><input id="e-phone" name="WhatsApp" type="tel" required minlength="7" maxlength="20" placeholder="03XX XXXXXXX" autocomplete="tel"></div>
-                <div class="field"><label for="e-intent">I want to</label>
-                  <select id="e-intent" name="Intent">
-                    ${canBuy ? `<option>Buy this item at the listed price</option>` : ""}
-                    <option>Ask a question first</option>
-                  </select>
-                </div>
-                <div class="field"><label for="e-msg">Message</label><textarea id="e-msg" name="Message" maxlength="1500" placeholder="e.g. Can you share the inspect link?" style="min-height:90px"></textarea></div>
-                <button class="btn btn-primary" type="submit">Send</button>
-                <p class="form-status" role="status"></p>
-              </form>
-            </div>` : ""}
-
-            <div class="notice warn small"><strong>Stay safe:</strong> only pay through the payment details GThrift gives you, and never share your account password or Steam Guard codes with anyone.</div>
+            <div class="notice warn small"><strong>Stay safe:</strong> only pay through the payment details GThrift gives you, and never share passwords or login codes in messages.</div>
           </aside>
         </div>`;
 
-      const form = document.getElementById("enq-form");
-      if (form) {
-        // With a database, save the enquiry so it appears in the admin panel and seller dashboard.
-        if (GT.dbEnabled && !l.sample) {
-          form.gtHandler = async (d, setStatus) => {
-            const sb = await GT.db();
-            const { error } = await sb.from("enquiries").insert({
-              listing_id: Number(l.id),
-              buyer_name: d.Name,
-              buyer_whatsapp: d.WhatsApp,
-              intent: d.Intent || "",
-              message: d.Message || ""
+      // Gallery switching
+      root.querySelectorAll("[data-img]").forEach((b) =>
+        b.addEventListener("click", () => {
+          document.getElementById("g-main").src = imgs[Number(b.dataset.img)];
+          root.querySelectorAll("[data-img]").forEach((x) => x.classList.toggle("active", x === b));
+        })
+      );
+
+      const actions = document.getElementById("actions");
+      const canBuy = l.status === "available";
+      const canAsk = l.status === "available" || l.status === "reserved";
+
+      if (!live) {
+        // Static/sample mode: WhatsApp only
+        actions.innerHTML = canBuy
+          ? `<a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="${GT.waLink(`Hi GThrift, I'm interested in listing ${code}: ${l.title} (${pkr(l.price)}).`)}">Ask on WhatsApp</a>`
+          : `<button class="btn btn-ghost btn-block" disabled>Not available</button>`;
+      } else {
+        const sb = await GT.db();
+        const session = await GT.session();
+        const back = encodeURIComponent("listing.html?id=" + l.id);
+
+        if (!canAsk) {
+          actions.innerHTML = `<button class="btn btn-ghost btn-block" disabled>${l.status === "sold" ? "This item is sold" : "Not available"}</button>
+            <a class="btn btn-ghost btn-block" style="margin-top:.6rem" href="contact.html?topic=request">Request something similar</a>`;
+        } else if (!session) {
+          actions.innerHTML = `
+            <a class="btn btn-primary btn-block" href="login.html?next=${back}">Sign in to buy or ask</a>
+            <a class="btn btn-ghost btn-block" style="margin-top:.6rem" href="login.html?mode=signup&next=${back}">Create a free account</a>
+            <p class="muted small" style="margin:.9rem 0 0">One account lets you buy and sell. It takes a minute.</p>`;
+        } else {
+          const { data: mine } = await sb.from("listings").select("id").eq("id", l.id).eq("seller_id", session.user.id).maybeSingle();
+          const { data: thread } = await sb.from("my_threads").select("id,status").eq("listing_id", l.id).eq("my_role", "buyer").maybeSingle();
+          if (mine) {
+            actions.innerHTML = `<div class="notice small">This is your listing.</div>
+              <a class="btn btn-ghost btn-block" style="margin-top:.6rem" href="dashboard.html">Manage in My account</a>`;
+          } else {
+            actions.innerHTML = `
+              ${thread ? `<div class="notice ok small" style="margin-bottom:.9rem">You have a conversation about this item. <a href="dashboard.html?thread=${thread.id}">View messages →</a></div>` : ""}
+              ${canBuy ? `<button class="btn btn-primary btn-block" data-mode="buy">Buy now</button>` : ""}
+              <button class="btn btn-ghost btn-block" style="margin-top:.6rem" data-mode="question">Ask the seller a question</button>
+              <form class="form" id="enq-form" hidden style="margin-top:1rem">
+                <div class="notice small" id="enq-help"></div>
+                <div class="field"><label for="enq-body" id="enq-label">Your message</label>
+                  <textarea id="enq-body" maxlength="2000" style="min-height:100px"></textarea></div>
+                <button class="btn btn-primary" type="submit" id="enq-submit">Send</button>
+                <p class="form-status" role="status"></p>
+              </form>`;
+            const form = document.getElementById("enq-form");
+            let mode = "question";
+            actions.querySelectorAll("[data-mode]").forEach((b) =>
+              b.addEventListener("click", () => {
+                mode = b.dataset.mode;
+                form.hidden = false;
+                GT.setStatus(form, "", true);
+                const body = document.getElementById("enq-body");
+                if (mode === "buy") {
+                  document.getElementById("enq-help").innerHTML = `You're requesting to buy <strong>${esc(l.title)}</strong> for <strong>${pkr(l.price)}</strong>. GThrift will confirm on WhatsApp and send official payment details with an order ID.`;
+                  document.getElementById("enq-label").textContent = "Note for the seller (optional)";
+                  document.getElementById("enq-submit").textContent = "Send purchase request";
+                  body.required = false;
+                  body.placeholder = "e.g. My Steam trade link is …";
+                } else {
+                  document.getElementById("enq-help").innerHTML = `Questions are checked by GThrift first, then passed to the seller. You'll see the reply in <a href="dashboard.html">My account → Messages</a>.`;
+                  document.getElementById("enq-label").textContent = "Your question";
+                  document.getElementById("enq-submit").textContent = "Send question";
+                  body.required = true;
+                  body.placeholder = "e.g. Can you share the inspect link?";
+                }
+                body.focus();
+              })
+            );
+            form.addEventListener("submit", async (e) => {
+              e.preventDefault();
+              if (!form.reportValidity()) return;
+              const btn = document.getElementById("enq-submit");
+              btn.disabled = true;
+              const text = document.getElementById("enq-body").value.trim() ||
+                (mode === "buy" ? `I'd like to buy this item at ${pkr(l.price)}.` : "");
+              const { data: tid, error } = await sb.rpc("start_enquiry", { p_listing: Number(l.id), p_intent: mode, p_body: text });
+              btn.disabled = false;
+              if (error) return GT.setStatus(form, error.message, false);
+              GT.notifyTeam(mode === "buy" ? `Purchase request on ${code}` : `New question on ${code}`, { Listing: `${code} — ${l.title}`, Message: text });
+              form.innerHTML = `<div class="notice ok">${mode === "buy" ? "Purchase request sent! GThrift will contact you on WhatsApp to confirm and share payment details." : "Question sent! GThrift reviews it, then passes it to the seller."}
+                 <br><a href="dashboard.html?thread=${tid}">Track it in My account → Messages →</a></div>`;
             });
-            if (error) {
-              console.error(error);
-              setStatus("Couldn't send right now. Please try again, or message us on WhatsApp.", false);
-              return;
-            }
-            GT.notifyTeam(`New enquiry on ${code}`, d);
-            form.reset();
-            setStatus(form.dataset.success, true);
-          };
+          }
         }
-        GT.wireForms(root);
+
+        // Seller reviews
+        const { data: reviews } = await sb.rpc("get_seller_reviews", { p_listing: Number(l.id) });
+        document.getElementById("reviews").innerHTML = reviews && reviews.length
+          ? reviews.map((r) => `<div class="review-item">${GT.starIcons(r.rating)} <strong class="small">${esc(r.reviewer_name || "Buyer")}</strong> <span class="muted small">· ${GT.date(r.created_at)}</span>${r.comment ? `<p class="muted small" style="margin:.35rem 0 0">${esc(r.comment)}</p>` : ""}</div>`).join("")
+          : `<p class="muted small" style="margin:0">No reviews yet. Reviews appear after completed orders.</p>`;
       }
 
       const all = await GT.loadListings();

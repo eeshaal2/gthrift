@@ -37,7 +37,7 @@
           <button class="btn btn-primary" type="submit">Sign in</button>
           <p class="form-status" role="status"></p>
         </form>
-        <p class="auth-switch">New to GThrift? <button class="link-btn" type="button" data-go="signup">Create a seller account</button></p>
+        <p class="auth-switch">New to GThrift? <button class="link-btn" type="button" data-go="signup">Create a free account</button></p>
       </div>
 
       <!-- SIGN UP -->
@@ -50,8 +50,8 @@
           </div>
           <div class="field"><label for="su-email">Email</label><input id="su-email" type="email" required autocomplete="email"></div>
           <div class="field"><label for="su-pass">Password</label><input id="su-pass" type="password" required minlength="8" autocomplete="new-password"><div class="hint">At least 8 characters.</div></div>
-          <label class="check"><input type="checkbox" required> <span>I agree to the GThrift <a href="rules.html" target="_blank">rules</a> and the <span data-pct>8%</span> fee on completed sales.</span></label>
-          <button class="btn btn-primary" type="submit">Create seller account</button>
+          <label class="check"><input type="checkbox" required> <span>I agree to the GThrift <a href="rules.html" target="_blank">rules</a>, including the <span data-pct>8%</span> seller fee on completed sales.</span></label>
+          <button class="btn btn-primary" type="submit">Create account</button>
           <p class="form-status" role="status"></p>
         </form>
         <p class="auth-switch">Already have an account? <button class="link-btn" type="button" data-go="signin">Sign in</button></p>
@@ -88,13 +88,13 @@
 
       const sb = await GT.db();
       const params = new URLSearchParams(location.search);
-      const nextParam = /^[a-z-]+\.html$/.test(params.get("next") || "") ? params.get("next") : null;
+      const nextParam = /^[a-z-]+\.html(\?id=\d+)?$/.test(params.get("next") || "") ? params.get("next") : null;
       const goHome = async () => location.replace(nextParam || GT.homeFor(await GT.profile()));
       const base = location.origin + location.pathname.replace(/[^/]*$/, "");
 
       const VIEWS = {
-        signin: ["Welcome back", "Sign in to your seller dashboard", "Sign in"],
-        signup: ["Create your seller account", "Free to join. List items and pay a fee only when they sell.", "Create account"],
+        signin: ["Welcome back", "Sign in to buy, sell and check your messages", "Sign in"],
+        signup: ["Create your GThrift account", "One free account to buy and sell. Sellers pay a fee only when an item sells.", "Create account"],
         forgot: ["Reset your password", "Enter your email and we'll send you a reset link.", "Reset password"],
         reset: ["Set a new password", "Choose a new password for your account.", "New password"]
       };
@@ -107,7 +107,12 @@
         document.querySelectorAll(".form-status").forEach((s) => (s.textContent = ""));
         const first = document.querySelector(`[data-view="${view}"] input`);
         if (first) first.focus();
-        if (push) history.replaceState(null, "", view === "signin" ? location.pathname : "?mode=" + view);
+        if (push) {
+          const q = new URLSearchParams();
+          if (view !== "signin") q.set("mode", view);
+          if (nextParam) q.set("next", nextParam);
+          history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : ""));
+        }
       }
       document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => show(b.dataset.go, true)));
 

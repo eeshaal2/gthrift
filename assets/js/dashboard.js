@@ -1,11 +1,11 @@
-/* GThrift — seller dashboard */
+/* GThrift — "My account": buying, selling, messages, reviews */
 (async function () {
   const $ = (id) => document.getElementById(id);
   const esc = GT.esc;
   const gate = $("gate");
 
   if (!GT.dbEnabled) {
-    gate.innerHTML = `<h1>Seller accounts aren't switched on yet</h1><p class="muted">Add your Supabase keys in <code>assets/js/config.js</code>.</p>`;
+    gate.innerHTML = `<h1>Accounts aren't switched on yet</h1><p class="muted">Add your Supabase keys in <code>assets/js/config.js</code>.</p>`;
     return;
   }
 
@@ -19,28 +19,54 @@
   }
   if (!session) return location.replace("login.html?next=dashboard.html");
   const uid = session.user.id;
-
-  const STATUS_LABEL = {
-    pending: "Waiting for review", approved: "Live", rejected: "Changes needed", reserved: "Order in progress",
-    sold: "Sold", removed: "Withdrawn", awaiting_payment: "Awaiting payment", paid: "Paid", delivered: "Delivered",
-    completed: "Completed", cancelled: "Cancelled", refunded: "Refunded", new: "New", contacted: "Contacted", ordered: "Ordered", closed: "Closed"
-  };
-  const pill = (s) => `<span class="pill ${esc(s)}">${esc(STATUS_LABEL[s] || s)}</span>`;
-  const date = (s) => (s ? new Date(s).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "");
   const empty = (cols, msg) => `<tr><td colspan="${cols}" class="empty-row">${msg}</td></tr>`;
 
-  let profile = null;
-  let listings = [];
+  let profile = null, listings = [], threads = [], messages = [], orders = [], reviews = [];
 
   /* ---------- load ---------- */
   async function loadProfile() {
     const { data } = await sb.from("profiles").select("*").eq("id", uid).maybeSingle();
-    profile = data || { full_name: "", whatsapp: "", city: "", role: "seller" };
-    $("hello").textContent = "Hi, " + (profile.full_name.split(" ")[0] || "seller") + " 👋";
+    profile = data || { full_name: "", whatsapp: "", city: "", role: "user" };
+    $("hello").textContent = "Hi, " + (profile.full_name.split(" ")[0] || "there") + " 👋";
     $("pf-email").value = session.user.email;
     $("pf-name").value = profile.full_name;
     $("pf-phone").value = profile.whatsapp;
     $("pf-city").value = profile.city;
+  }
+
+  async function loadThreads() {
+    const t = await sb.from("my_threads").select("*").order("updated_at", { ascending: false });
+    if (t.error) console.error(t.error);
+    threads = t.data || [];
+    if (threads.length) {
+      const m = await sb.from("messages").select("*").in("enquiry_id", threads.map((x) => x.id)).order("created_at");
+      if (m.error) console.error(m.error);
+      messages = m.data || [];
+    } else messages = [];
+    renderThreads();
+  }
+  const msgsOf = (tid) => messages.filter((m) => m.enquiry_id === tid);
+
+  function renderThreads() {
+    let attention = 0;
+    $("t-messages").innerHTML = threads.length
+      ? threads
+          .map((t) => {
+            const [label, cls] = GT.threadState(msgsOf(t.id), t.my_role, t);
+            if (["New reply", "Needs your reply"].includes(label)) attention++;
+            return `<tr class="clickable-row" data-thread="${t.id}">
+              <td><div class="row-title"><div class="mini-thumb">${GT.thumb({ image: t.listing_image, game: t.listing_game })}</div>
+                <div><strong>${esc(t.listing_title)}</strong><div class="muted">${esc(GT.code(t.listing_id))} · ${GT.pkr(t.listing_price)}</div></div></div></td>
+              <td>${esc(t.other_name || "—")}<div class="muted">${t.my_role === "buyer" ? "Seller" : "Buyer"}</div></td>
+              <td>${t.my_role === "buyer" ? (t.intent === "buy" ? "Buying" : "Your question") : t.intent === "buy" ? "Purchase request" : "Buyer question"}</td>
+              <td>${GT.pill(cls, label)}</td>
+              <td class="muted">${GT.time(t.updated_at)}</td>
+            </tr>`;
+          })
+          .join("")
+      : empty(5, `No messages yet. Find something on <a href="listings.html">Browse</a> and ask the seller a question.`);
+    $("c-messages").textContent = threads.length;
+    $("st-msgs").textContent = attention;
   }
 
   async function loadListings() {
@@ -49,20 +75,18 @@
     listings = data || [];
     $("c-listings").textContent = listings.filter((l) => l.status !== "removed").length;
     $("st-live").textContent = listings.filter((l) => l.status === "approved").length;
-    $("st-pending").textContent = listings.filter((l) => l.status === "pending").length;
-
+    const LBL = { pending: "Waiting for review", approved: "Live", rejected: "Changes needed", reserved: "Order in progress" };
     $("t-listings").innerHTML = listings.length
       ? listings
           .map((l) => {
             const pub = ["approved", "reserved", "sold"].includes(l.status);
             const locked = ["reserved", "sold"].includes(l.status);
-            const thumbData = { image: l.image_url, game: l.game, title: l.title };
             return `<tr>
-              <td><div class="row-title"><div class="mini-thumb">${GT.thumb(thumbData)}</div>
-                <div><strong>${esc(l.title)}</strong><div class="muted">${esc(GT.code(l.id))} · ${esc(l.game)} · ${esc(l.type)}</div></div></div></td>
+              <td><div class="row-title"><div class="mini-thumb">${GT.thumb({ image: l.image_url, game: l.game })}</div>
+                <div><strong>${esc(l.title)}</strong><div class="muted">${esc(GT.code(l.id))} · ${esc(l.game)} · ${(l.images || []).length} image(s)</div></div></div></td>
               <td>${GT.pkr(l.price)}</td>
-              <td>${pill(l.status)}${l.review_note ? `<div class="muted" style="margin-top:.35rem;max-width:240px">Note: ${esc(l.review_note)}</div>` : ""}</td>
-              <td class="muted">${date(l.updated_at)}</td>
+              <td>${GT.pill(l.status, LBL[l.status])}${l.review_note ? `<div class="muted" style="margin-top:.35rem;max-width:240px">Note: ${esc(l.review_note)}</div>` : ""}</td>
+              <td class="muted">${GT.date(l.updated_at)}</td>
               <td><div class="actions">
                 ${pub ? `<a class="btn btn-ghost btn-xs" href="listing.html?id=${l.id}" target="_blank">View</a>` : ""}
                 ${!locked ? `<button class="btn btn-ghost btn-xs" data-edit="${l.id}">${l.status === "removed" ? "Edit &amp; relist" : "Edit"}</button>` : ""}
@@ -71,95 +95,179 @@
             </tr>`;
           })
           .join("")
-      : empty(5, `You haven't listed anything yet. <button class="link-btn" data-new>Add your first listing →</button>`);
-  }
-
-  async function loadEnquiries() {
-    const { data, error } = await sb.from("my_enquiries").select("*").order("created_at", { ascending: false });
-    if (error) console.error(error);
-    const rows = data || [];
-    $("c-enquiries").textContent = rows.length;
-    $("t-enquiries").innerHTML = rows.length
-      ? rows
-          .map(
-            (e) => `<tr>
-              <td class="muted">${date(e.created_at)}</td>
-              <td>${esc(e.listing_title)}<div class="muted">${esc(GT.code(e.listing_id))}</div></td>
-              <td>${esc(e.buyer_name)}<div class="muted">${esc(e.intent)}</div></td>
-              <td style="max-width:320px">${esc(e.message) || '<span class="muted">—</span>'}</td>
-              <td>${pill(e.status)}</td>
-            </tr>`
-          )
-          .join("")
-      : empty(5, "No enquiries yet. Share your listing link in gaming groups to get buyers looking.");
+      : empty(5, `You haven't listed anything yet. <button class="link-btn" data-new>Sell your first item →</button>`);
   }
 
   async function loadOrders() {
     const { data, error } = await sb.from("my_orders").select("*").order("created_at", { ascending: false });
     if (error) console.error(error);
-    const rows = data || [];
-    $("c-orders").textContent = rows.length;
-    const done = rows.filter((o) => o.status === "completed");
-    $("st-sold").textContent = done.length;
-    $("st-earn").textContent = GT.pkr(done.reduce((s, o) => s + o.seller_payout, 0));
-    $("t-orders").innerHTML = rows.length
-      ? rows
-          .map(
-            (o) => `<tr>
-              <td><strong>ORD-${String(o.id).padStart(4, "0")}</strong></td>
-              <td>${esc(o.listing_title)}<div class="muted">${esc(GT.code(o.listing_id))}</div></td>
-              <td>${GT.pkr(o.price)}</td>
-              <td class="muted">− ${GT.pkr(o.commission)}</td>
-              <td><strong style="color:var(--green)">${GT.pkr(o.seller_payout)}</strong></td>
-              <td>${pill(o.status)}</td>
-              <td class="muted">${date(o.completed_at || o.created_at)}</td>
-            </tr>`
-          )
-          .join("")
-      : empty(7, "No orders yet.");
+    orders = data || [];
+    const buys = orders.filter((o) => o.my_role === "buyer");
+    const sales = orders.filter((o) => o.my_role === "seller");
+    $("c-purchases").textContent = buys.length;
+    $("c-sales").textContent = sales.length;
+    $("st-bought").textContent = buys.filter((o) => o.status === "completed").length;
+    $("st-earn").textContent = GT.pkr(sales.filter((o) => o.status === "completed").reduce((s, o) => s + (o.seller_payout || 0), 0));
+    const reviewBtn = (o) =>
+      o.status !== "completed" ? "" : o.i_reviewed
+        ? `<span class="muted small">Reviewed ✓</span>`
+        : `<button class="btn btn-primary btn-xs" data-review="${o.id}">Rate ${o.my_role === "buyer" ? "seller" : "buyer"}</button>`;
+
+    $("t-purchases").innerHTML = buys.length
+      ? buys.map((o) => `<tr>
+            <td><strong>${GT.ordCode(o.id)}</strong></td>
+            <td><a href="listing.html?id=${o.listing_id}">${esc(o.listing_title)}</a></td>
+            <td>${esc(o.other_name || "—")}</td>
+            <td>${GT.pkr(o.price)}</td>
+            <td>${GT.pill(o.status)}</td>
+            <td class="muted">${GT.date(o.completed_at || o.created_at)}</td>
+            <td>${reviewBtn(o)}</td></tr>`).join("")
+      : empty(7, `No purchases yet. <a href="listings.html">Browse items →</a>`);
+
+    $("t-sales").innerHTML = sales.length
+      ? sales.map((o) => `<tr>
+            <td><strong>${GT.ordCode(o.id)}</strong></td>
+            <td>${esc(o.listing_title)}<div class="muted">${esc(GT.code(o.listing_id))}</div></td>
+            <td>${esc(o.other_name || "—")}</td>
+            <td>${GT.pkr(o.price)}</td>
+            <td class="muted">− ${GT.pkr(o.commission)}</td>
+            <td><strong style="color:var(--green)">${GT.pkr(o.seller_payout)}</strong></td>
+            <td>${GT.pill(o.status)}</td>
+            <td>${reviewBtn(o)}</td></tr>`).join("")
+      : empty(8, "No sales yet.");
   }
 
-  async function refresh() {
-    await Promise.all([loadListings(), loadEnquiries(), loadOrders()]);
+  async function loadReviews() {
+    const { data, error } = await sb.from("my_reviews").select("*").order("created_at", { ascending: false });
+    if (error) console.error(error);
+    reviews = data || [];
+    $("c-reviews").textContent = reviews.length;
+    const avg = (dir) => {
+      const r = reviews.filter((x) => x.direction === dir);
+      return r.length ? GT.stars((r.reduce((s, x) => s + x.rating, 0) / r.length).toFixed(1), r.length) : GT.stars(null);
+    };
+    $("rt-seller").innerHTML = avg("buyer_to_seller");
+    $("rt-buyer").innerHTML = avg("seller_to_buyer");
+    $("review-list").innerHTML = reviews.length
+      ? reviews.map((r) => `<div class="review-item">${GT.starIcons(r.rating)}
+          <strong class="small">${esc(r.reviewer_name || "User")}</strong>
+          <span class="muted small">· as ${r.direction === "buyer_to_seller" ? "your buyer" : "your seller"} · ${esc(r.listing_title)} · ${GT.date(r.created_at)}</span>
+          ${r.comment ? `<p class="muted small" style="margin:.35rem 0 0">${esc(r.comment)}</p>` : ""}</div>`).join("")
+      : `<p class="muted" style="margin:0">No reviews yet. After each completed order, buyers and sellers can rate each other.</p>`;
   }
 
   await loadProfile();
   if (profile.role === "admin") return location.replace("admin.html");
-  await refresh();
+  await Promise.all([loadThreads(), loadListings(), loadOrders(), loadReviews()]);
   gate.hidden = true;
   $("app").hidden = false;
 
   /* ---------- tabs ---------- */
-  document.querySelectorAll(".tabs button").forEach((b) =>
-    b.addEventListener("click", () => {
-      document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("active", x === b));
-      document.querySelectorAll(".tab-panel").forEach((p) => (p.hidden = p.id !== "tab-" + b.dataset.tab));
-    })
-  );
+  const showTab = (name) => {
+    document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("active", x.dataset.tab === name));
+    document.querySelectorAll(".tab-panel").forEach((p) => (p.hidden = p.id !== "tab-" + name));
+  };
+  document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
 
-  /* ---------- sign out ---------- */
   $("signout").addEventListener("click", async () => {
     await sb.auth.signOut();
     location.replace("index.html");
   });
 
+  document.querySelectorAll("dialog [data-close]").forEach((b) => b.addEventListener("click", () => b.closest("dialog").close()));
+
   /* ---------- profile ---------- */
   $("profile-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const f = e.target;
-    const { error } = await sb
-      .from("profiles")
+    const { error } = await sb.from("profiles")
       .update({ full_name: $("pf-name").value.trim(), whatsapp: $("pf-phone").value.trim(), city: $("pf-city").value.trim() })
       .eq("id", uid);
     GT.setStatus(f, error ? "Couldn't save: " + error.message : "Profile saved.", !error);
     if (!error) loadProfile();
   });
 
-  /* ---------- listing editor ---------- */
+  /* ---------- conversations ---------- */
+  const tdlg = $("thread-dlg");
+  let current = null;
+
+  function openThread(tid) {
+    current = threads.find((t) => t.id === Number(tid));
+    if (!current) return;
+    const t = current;
+    const msgs = msgsOf(t.id);
+    const [label, cls] = GT.threadState(msgs, t.my_role, t);
+    $("th-title").textContent = t.listing_title;
+    $("th-meta").innerHTML = `
+      ${GT.pill(cls, label)}
+      <span>${t.my_role === "buyer" ? "Seller" : "Buyer"}: <strong style="color:var(--text)">${esc(t.other_name || "—")}</strong> ${GT.stars(t.other_rating, t.other_review_count)}</span>
+      <span>${GT.pkr(t.listing_price)}</span>
+      <a href="listing.html?id=${t.listing_id}" target="_blank">View listing →</a>`;
+    $("th-chat").innerHTML = GT.renderMessages(msgs, t.my_role);
+    const closed = t.status === "closed";
+    $("th-form").hidden = closed;
+    $("th-closed").hidden = !closed && t.status !== "ordered";
+    $("th-closed").innerHTML = closed
+      ? "This conversation has been closed by GThrift."
+      : t.my_role === "buyer"
+      ? `An order has been created. Check <strong>Purchases</strong> for its status. GThrift will send payment details on WhatsApp.`
+      : `An order has been created. Check <strong>Sales</strong> for its status.`;
+    $("th-hint").textContent = t.my_role === "buyer" ? "GThrift reviews your message before the seller sees it." : "Your reply goes straight to the buyer. Don't share personal contact details.";
+    GT.setStatus($("th-form"), "", true);
+    if (!tdlg.open) tdlg.showModal();
+    const chat = $("th-chat");
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  $("th-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const btn = f.querySelector("[type=submit]");
+    btn.disabled = true;
+    const { error } = await sb.rpc("send_message", { p_enquiry: current.id, p_body: $("th-body").value });
+    btn.disabled = false;
+    if (error) return GT.setStatus(f, error.message, false);
+    if (current.my_role === "buyer") GT.notifyTeam("New buyer message to review", { Listing: current.listing_title, Message: $("th-body").value });
+    $("th-body").value = "";
+    await loadThreads();
+    openThread(current.id);
+  });
+
+  /* ---------- reviews ---------- */
+  const rdlg = $("review-dlg");
+  let reviewOrder = null, stars = 0;
+  const paintStars = () => $("rv-stars").querySelectorAll("button").forEach((b) => b.classList.toggle("on", Number(b.dataset.star) <= stars));
+  $("rv-stars").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { stars = Number(b.dataset.star); paintStars(); }));
+
+  function openReview(oid) {
+    reviewOrder = orders.find((o) => o.id === Number(oid));
+    if (!reviewOrder) return;
+    stars = 0;
+    paintStars();
+    $("rv-comment").value = "";
+    GT.setStatus($("review-form"), "", true);
+    const who = reviewOrder.my_role === "buyer" ? "seller" : "buyer";
+    $("rv-title").textContent = `Rate the ${who}`;
+    $("rv-sub").textContent = `${GT.ordCode(reviewOrder.id)} · ${reviewOrder.listing_title} · ${reviewOrder.other_name || ""}`;
+    rdlg.showModal();
+  }
+
+  $("review-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    if (!stars) return GT.setStatus(f, "Please choose 1 to 5 stars.", false);
+    const { error } = await sb.rpc("submit_review", { p_order: reviewOrder.id, p_rating: stars, p_comment: $("rv-comment").value });
+    if (error) return GT.setStatus(f, error.message, false);
+    rdlg.close();
+    await loadOrders();
+  });
+
+  /* ---------- listing editor (multiple screenshots) ---------- */
   const dlg = $("editor");
   const form = $("listing-form");
+  const MAX_IMGS = 8, MAX_BYTES = 3 * 1024 * 1024;
   let editing = null;
-  let imageFile = null;
+  let imgs = []; // { url } existing or { file, preview } new
 
   const feeHint = () => {
     const p = Number($("l-price").value) || 0;
@@ -168,33 +276,44 @@
   };
   $("l-price").addEventListener("input", feeHint);
 
-  $("l-image").addEventListener("change", () => {
-    const f = $("l-image").files[0];
-    imageFile = null;
-    if (!f) return;
-    if (f.size > 3 * 1024 * 1024) {
-      $("l-image").value = "";
-      return GT.setStatus(form, "That image is larger than 3 MB. Please choose a smaller one.", false);
+  function renderImgs() {
+    $("img-grid").innerHTML = imgs
+      .map((im, i) => `<div class="img-tile"><img src="${esc(im.url || im.preview)}" alt="">
+          ${i === 0 ? `<span class="cover">Cover</span>` : ""}
+          <button type="button" class="rm" data-rm="${i}" aria-label="Remove image">×</button></div>`)
+      .join("");
+  }
+  $("img-grid").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-rm]");
+    if (!b) return;
+    imgs.splice(Number(b.dataset.rm), 1);
+    renderImgs();
+  });
+  $("l-images").addEventListener("change", () => {
+    const files = [...$("l-images").files];
+    $("l-images").value = "";
+    let skipped = 0;
+    for (const f of files) {
+      if (imgs.length >= MAX_IMGS || f.size > MAX_BYTES || !/^image\/(jpeg|png|webp)$/.test(f.type)) { skipped++; continue; }
+      imgs.push({ file: f, preview: URL.createObjectURL(f) });
     }
-    imageFile = f;
-    $("l-image-preview").src = URL.createObjectURL(f);
-    $("l-image-preview").hidden = false;
+    renderImgs();
+    GT.setStatus(form, skipped ? `${skipped} file(s) skipped: max ${MAX_IMGS} images, 3 MB each, JPG/PNG/WebP only.` : "", !skipped);
   });
 
   function openEditor(l) {
     editing = l || null;
-    imageFile = null;
     form.reset();
     GT.setStatus(form, "", true);
-    $("ed-title").textContent = l ? "Edit listing" : "New listing";
+    imgs = l ? (l.images && l.images.length ? l.images : l.image_url ? [l.image_url] : []).map((url) => ({ url })) : [];
+    renderImgs();
+    $("ed-title").textContent = l ? "Edit listing" : "Sell an item";
     $("ed-submit").textContent = l ? "Save & send for review" : "Submit for review";
     $("ed-rereview").hidden = !(l && l.status === "approved");
     $("ed-note").hidden = !(l && l.review_note);
     $("ed-note").textContent = l && l.review_note ? "Reviewer note: " + l.review_note : "";
     $("ed-checks").hidden = !!l;
     $("ed-checks").querySelectorAll("input").forEach((i) => (i.required = !l));
-    $("l-image-preview").hidden = !(l && l.image_url);
-    if (l && l.image_url) $("l-image-preview").src = l.image_url;
     if (l) {
       $("l-game").value = l.game;
       $("l-type").value = l.type;
@@ -210,16 +329,16 @@
     dlg.showModal();
   }
 
-  dlg.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => dlg.close()));
   $("new-btn").addEventListener("click", () => openEditor());
   document.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-edit],[data-withdraw],[data-new]");
+    const t = e.target.closest("[data-edit],[data-withdraw],[data-new],[data-thread],[data-review]");
     if (!t) return;
     if (t.dataset.new !== undefined) openEditor();
     if (t.dataset.edit) openEditor(listings.find((l) => String(l.id) === t.dataset.edit));
     if (t.dataset.withdraw) withdraw(t.dataset.withdraw);
+    if (t.dataset.thread) openThread(t.dataset.thread);
+    if (t.dataset.review) openReview(t.dataset.review);
   });
-  if (location.hash === "#new") openEditor();
 
   async function withdraw(id) {
     if (!confirm("Withdraw this listing? Buyers will no longer see it. You can relist it later.")) return;
@@ -231,18 +350,24 @@
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!form.reportValidity()) return;
+    if (!imgs.length) return GT.setStatus(form, "Please add at least one screenshot so buyers can see the item.", false);
     const btn = $("ed-submit");
     btn.disabled = true;
-    GT.setStatus(form, "Saving…", true);
     try {
-      let image_url = editing ? editing.image_url : null;
-      if (imageFile) {
-        const ext = (imageFile.type.split("/")[1] || "jpg").replace("jpeg", "jpg");
-        const path = `${uid}/${Date.now()}.${ext}`;
-        const up = await sb.storage.from("listing-images").upload(path, imageFile, { contentType: imageFile.type, upsert: false });
+      const urls = [];
+      for (let i = 0; i < imgs.length; i++) {
+        const im = imgs[i];
+        if (im.url) { urls.push(im.url); continue; }
+        GT.setStatus(form, `Uploading image ${i + 1} of ${imgs.length}…`, true);
+        const ext = (im.file.type.split("/")[1] || "jpg").replace("jpeg", "jpg");
+        const path = `${uid}/${Date.now()}-${i}.${ext}`;
+        const up = await sb.storage.from("listing-images").upload(path, im.file, { contentType: im.file.type, upsert: false });
         if (up.error) throw up.error;
-        image_url = sb.storage.from("listing-images").getPublicUrl(path).data.publicUrl;
+        const url = sb.storage.from("listing-images").getPublicUrl(path).data.publicUrl;
+        im.url = url; // don't re-upload if saving fails later
+        urls.push(url);
       }
+      GT.setStatus(form, "Saving…", true);
       const row = {
         game: $("l-game").value.trim(),
         type: $("l-type").value,
@@ -253,18 +378,19 @@
         description: $("l-desc").value.trim(),
         features: $("l-features").value.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 12),
         screenshots: $("l-shots").value.trim(),
-        image_url
+        images: urls
       };
       const res = editing
         ? await sb.from("listings").update({ ...row, status: "pending" }).eq("id", editing.id)
         : await sb.from("listings").insert(row);
       if (res.error) throw res.error;
       GT.notifyTeam(editing ? "Listing edited — needs review" : "New listing — needs review", {
-        Seller: profile.full_name, WhatsApp: profile.whatsapp, Title: row.title, Game: row.game, Price: GT.pkr(row.price)
+        Seller: profile.full_name, Title: row.title, Game: row.game, Price: GT.pkr(row.price)
       });
       dlg.close();
       if (location.hash === "#new") history.replaceState(null, "", location.pathname);
       await loadListings();
+      showTab("listings");
     } catch (err) {
       console.error(err);
       GT.setStatus(form, "Couldn't save: " + (err.message || "please try again."), false);
@@ -272,4 +398,10 @@
       btn.disabled = false;
     }
   });
+
+  /* ---------- deep links ---------- */
+  const q = new URLSearchParams(location.search);
+  if (location.hash === "#new") openEditor();
+  if (q.get("thread")) openThread(q.get("thread"));
+  else if (!threads.length && !orders.length && listings.length) showTab("listings");
 })();

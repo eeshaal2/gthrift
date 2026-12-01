@@ -80,7 +80,7 @@
           ${nav
             .map(([href, label]) => `<a href="${href}.html" class="${page === href || (page === "listing" && href === "listings") ? "active" : ""}">${label}</a>`)
             .join("")}
-          ${hasDb ? `<a href="login.html" data-account-link class="${["login", "dashboard", "admin"].includes(page) ? "active" : ""}">Seller login</a>` : ""}
+          ${hasDb ? `<a href="login.html" data-account-link class="${["login", "dashboard", "admin"].includes(page) ? "active" : ""}">Sign in</a>` : ""}
           <a class="btn btn-primary btn-sm" href="sell.html">List an item</a>
         </nav>
       </div>`;
@@ -108,7 +108,7 @@
           <h4>Marketplace</h4>
           <a href="listings.html">Browse listings</a>
           <a href="sell.html">Sell an item</a>
-          ${hasDb ? `<a href="login.html" data-account-link>Seller login</a>` : ""}
+          ${hasDb ? `<a href="login.html" data-account-link>Sign in / My account</a>` : ""}
           <a href="how-it-works.html">How it works</a>
           <a href="pricing.html">Fees</a>
         </div>
