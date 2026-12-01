@@ -38,11 +38,12 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users
   for each row execute function public.handle_new_user();
 
--- Sellers can't promote themselves to admin.
+-- Sellers can't promote themselves to admin. (auth.uid() is null in the SQL Editor,
+-- so the project owner can still set roles there.)
 create or replace function public.protect_profile_role()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
-  if not public.is_admin() then new.role := old.role; end if;
+  if auth.uid() is not null and not public.is_admin() then new.role := old.role; end if;
   return new;
 end $$;
 drop trigger if exists protect_profile_role on public.profiles;
@@ -282,7 +283,10 @@ grant usage, select on all sequences in schema public to anon, authenticated;
 grant execute on function public.is_admin(), public.listing_accepts_enquiries(bigint) to anon, authenticated;
 
 -- =====================================================================
--- AFTER you sign up on the website with your own email, make yourself admin:
---   update public.profiles set role = 'admin'
---   where id = (select id from auth.users where email = 'YOUR-EMAIL-HERE');
+-- AFTER you sign up on the website with your own email, make yourself admin
+-- (also creates the profile row if it's missing):
+--   insert into public.profiles (id, full_name, role)
+--   select id, coalesce(raw_user_meta_data->>'full_name', ''), 'admin'
+--   from auth.users where lower(email) = lower('YOUR-EMAIL-HERE')
+--   on conflict (id) do update set role = 'admin';
 -- =====================================================================
