@@ -272,6 +272,15 @@ create policy "listing images: manage own" on storage.objects
   for delete to authenticated
   using (bucket_id = 'listing-images' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin()));
 
+-- ---------- API ACCESS ----------
+-- Table-level access for the website. Row Level Security (above) still decides
+-- which rows each user can actually see or change.
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.profiles, public.listings, public.enquiries, public.orders to authenticated;
+grant insert on public.enquiries to anon;
+grant usage, select on all sequences in schema public to anon, authenticated;
+grant execute on function public.is_admin(), public.listing_accepts_enquiries(bigint) to anon, authenticated;
+
 -- =====================================================================
 -- AFTER you sign up on the website with your own email, make yourself admin:
 --   update public.profiles set role = 'admin'
