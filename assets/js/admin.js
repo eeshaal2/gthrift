@@ -64,7 +64,7 @@
 
   function render() {
     const done = orders.filter((o) => o.status === "completed");
-    $("k-sellers").textContent = profiles.length;
+    $("k-sellers").textContent = profiles.filter((p) => p.role !== "admin").length;
     $("k-live").textContent = listings.filter((l) => l.status === "approved").length;
     $("k-completed").textContent = done.length;
     $("k-revenue").textContent = GT.pkr(done.reduce((s, o) => s + o.commission, 0));
