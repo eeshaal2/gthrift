@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Seller login — GThrift</title>
+  <title>Sign in — GThrift</title>
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#0b0d14">
   <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
@@ -15,33 +15,34 @@
   <header id="site-header"></header>
 
   <main class="auth-wrap">
-    <div class="card auth-card" id="card">
-      <div class="center" style="margin-bottom:1.5rem">
+    <div class="card auth-card">
+      <div class="center" style="margin-bottom:1.75rem">
         <img src="assets/img/logo.svg" alt="" width="48" height="48" style="margin:0 auto .75rem">
-        <h1 style="font-size:1.6rem;margin:0" id="heading">Seller account</h1>
+        <h1 style="font-size:1.6rem;margin:0" id="heading">Welcome back</h1>
+        <p class="auth-sub" id="subheading">Sign in to your seller dashboard</p>
       </div>
 
       <div id="not-configured" class="notice warn" hidden>
         Seller accounts aren't switched on yet. Meanwhile, you can <a href="sell.html">submit your item with the sell form</a>.
       </div>
 
-      <div id="auth" hidden>
-        <div class="auth-tabs" role="tablist">
-          <button type="button" data-mode="signin" class="active">Sign in</button>
-          <button type="button" data-mode="signup">Create account</button>
-        </div>
-
-        <!-- SIGN IN -->
+      <!-- SIGN IN -->
+      <div data-view="signin" hidden>
         <form class="form" id="signin">
           <div class="field"><label for="si-email">Email</label><input id="si-email" type="email" required autocomplete="email"></div>
-          <div class="field"><label for="si-pass">Password</label><input id="si-pass" type="password" required autocomplete="current-password"></div>
+          <div class="field">
+            <div class="label-row"><label for="si-pass">Password</label><button class="link-btn" type="button" data-go="forgot">Forgot password?</button></div>
+            <input id="si-pass" type="password" required autocomplete="current-password">
+          </div>
           <button class="btn btn-primary" type="submit">Sign in</button>
-          <button class="link-btn small" type="button" id="forgot">Forgot your password?</button>
           <p class="form-status" role="status"></p>
         </form>
+        <p class="auth-switch">New to GThrift? <button class="link-btn" type="button" data-go="signup">Create a seller account</button></p>
+      </div>
 
-        <!-- SIGN UP -->
-        <form class="form" id="signup" hidden>
+      <!-- SIGN UP -->
+      <div data-view="signup" hidden>
+        <form class="form" id="signup">
           <div class="field"><label for="su-name">Full name</label><input id="su-name" required maxlength="80" autocomplete="name"></div>
           <div class="form-row">
             <div class="field"><label for="su-phone">WhatsApp number</label><input id="su-phone" type="tel" required minlength="10" maxlength="20" placeholder="03XX XXXXXXX" autocomplete="tel"></div>
@@ -53,20 +54,23 @@
           <button class="btn btn-primary" type="submit">Create seller account</button>
           <p class="form-status" role="status"></p>
         </form>
+        <p class="auth-switch">Already have an account? <button class="link-btn" type="button" data-go="signin">Sign in</button></p>
+      </div>
 
-        <!-- FORGOT -->
-        <form class="form" id="forgot-form" hidden>
-          <p class="muted">Enter your email and we'll send you a link to set a new password.</p>
+      <!-- FORGOT PASSWORD -->
+      <div data-view="forgot" hidden>
+        <form class="form" id="forgot-form">
           <div class="field"><label for="fp-email">Email</label><input id="fp-email" type="email" required autocomplete="email"></div>
           <button class="btn btn-primary" type="submit">Send reset link</button>
-          <button class="link-btn small" type="button" data-back>← Back to sign in</button>
           <p class="form-status" role="status"></p>
         </form>
+        <p class="auth-switch">Remembered it? <button class="link-btn" type="button" data-go="signin">Back to sign in</button></p>
+      </div>
 
-        <!-- NEW PASSWORD (after clicking reset link) -->
-        <form class="form" id="reset-form" hidden>
-          <p class="muted">Choose a new password for your account.</p>
-          <div class="field"><label for="np-pass">New password</label><input id="np-pass" type="password" required minlength="8" autocomplete="new-password"></div>
+      <!-- SET NEW PASSWORD (from reset link, or "Change password" in the dashboard) -->
+      <div data-view="reset" hidden>
+        <form class="form" id="reset-form">
+          <div class="field"><label for="np-pass">New password</label><input id="np-pass" type="password" required minlength="8" autocomplete="new-password"><div class="hint">At least 8 characters.</div></div>
           <button class="btn btn-primary" type="submit">Save new password</button>
           <p class="form-status" role="status"></p>
         </form>
@@ -80,38 +84,45 @@
   <script>
     (async function () {
       const $ = (id) => document.getElementById(id);
-      if (!GT.dbEnabled) { $("not-configured").hidden = false; return; }
-      $("auth").hidden = false;
+      if (!GT.dbEnabled) { $("not-configured").hidden = false; $("heading").textContent = "Seller accounts"; $("subheading").hidden = true; return; }
 
       const sb = await GT.db();
       const params = new URLSearchParams(location.search);
-      const next = params.get("next") && /^[a-z-]+\.html$/.test(params.get("next")) ? params.get("next") : "dashboard.html";
+      const next = /^[a-z-]+\.html$/.test(params.get("next") || "") ? params.get("next") : "dashboard.html";
       const base = location.origin + location.pathname.replace(/[^/]*$/, "");
-      const forms = ["signin", "signup", "forgot-form", "reset-form"];
-      const show = (id) => {
-        forms.forEach((f) => ($(f).hidden = f !== id));
-        document.querySelectorAll(".auth-tabs button").forEach((b) => b.classList.toggle("active", b.dataset.mode === id));
-        document.querySelector(".auth-tabs").hidden = id === "reset-form" || id === "forgot-form";
+
+      const VIEWS = {
+        signin: ["Welcome back", "Sign in to your seller dashboard", "Sign in"],
+        signup: ["Create your seller account", "Free to join. List items and pay a fee only when they sell.", "Create account"],
+        forgot: ["Reset your password", "Enter your email and we'll send you a reset link.", "Reset password"],
+        reset: ["Set a new password", "Choose a new password for your account.", "New password"]
       };
+      function show(view, push) {
+        document.querySelectorAll("[data-view]").forEach((v) => (v.hidden = v.dataset.view !== view));
+        const [h, sub, title] = VIEWS[view];
+        $("heading").textContent = h;
+        $("subheading").textContent = sub;
+        document.title = title + " — GThrift";
+        document.querySelectorAll(".form-status").forEach((s) => (s.textContent = ""));
+        const first = document.querySelector(`[data-view="${view}"] input`);
+        if (first) first.focus();
+        if (push) history.replaceState(null, "", view === "signin" ? location.pathname : "?mode=" + view);
+      }
+      document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => show(b.dataset.go, true)));
+
       const busy = async (form, fn) => {
         const btn = form.querySelector('[type="submit"]');
         btn.disabled = true;
         try { await fn(); } finally { btn.disabled = false; }
       };
 
-      document.querySelectorAll(".auth-tabs button").forEach((b) => b.addEventListener("click", () => show(b.dataset.mode)));
-      $("forgot").addEventListener("click", () => show("forgot-form"));
-      document.querySelector("[data-back]").addEventListener("click", () => show("signin"));
+      sb.auth.onAuthStateChange((event) => { if (event === "PASSWORD_RECOVERY") show("reset"); });
 
-      sb.auth.onAuthStateChange((event) => {
-        if (event === "PASSWORD_RECOVERY") { $("heading").textContent = "Set a new password"; show("reset-form"); }
-      });
-
-      if (params.get("mode") === "signup") show("signup");
-      if (params.get("mode") === "reset") { $("heading").textContent = "Set a new password"; show("reset-form"); }
+      const mode = params.get("mode");
+      if (mode === "reset") show("reset");
       else {
-        const s = await GT.session();
-        if (s) { location.replace(next); return; }
+        if (await GT.session()) { location.replace(next); return; }
+        show(VIEWS[mode] ? mode : "signin");
       }
 
       $("signin").addEventListener("submit", (e) => {
@@ -119,7 +130,7 @@
         const f = e.target;
         busy(f, async () => {
           const { error } = await sb.auth.signInWithPassword({ email: $("si-email").value.trim(), password: $("si-pass").value });
-          if (error) return GT.setStatus(f, error.message.includes("confirm") ? "Please confirm your email first (check your inbox)." : "Wrong email or password.", false);
+          if (error) return GT.setStatus(f, /confirm/i.test(error.message) ? "Please confirm your email first (check your inbox)." : "Wrong email or password.", false);
           location.replace(next);
         });
       });
@@ -136,7 +147,7 @@
               emailRedirectTo: base + "dashboard.html"
             }
           });
-          if (error) return GT.setStatus(f, error.message, false);
+          if (error) return GT.setStatus(f, /registered|exists/i.test(error.message) ? "An account with this email already exists. Try signing in." : error.message, false);
           if (data.session) return location.replace("dashboard.html");
           f.reset();
           GT.setStatus(f, "Account created! Check your email and click the confirmation link, then sign in.", true);
@@ -148,7 +159,7 @@
         const f = e.target;
         busy(f, async () => {
           const { error } = await sb.auth.resetPasswordForEmail($("fp-email").value.trim(), { redirectTo: base + "login.html?mode=reset" });
-          GT.setStatus(f, error ? error.message : "If that email has an account, a reset link is on its way.", !error);
+          GT.setStatus(f, error ? error.message : "If that email has an account, a reset link is on its way. Didn't get it? Message us on WhatsApp.", !error);
         });
       });
 
@@ -157,7 +168,7 @@
         const f = e.target;
         busy(f, async () => {
           const { error } = await sb.auth.updateUser({ password: $("np-pass").value });
-          if (error) return GT.setStatus(f, error.message, false);
+          if (error) return GT.setStatus(f, /session/i.test(error.message) ? "This reset link has expired. Please request a new one." : error.message, false);
           GT.setStatus(f, "Password updated. Taking you to your dashboard…", true);
           setTimeout(() => location.replace("dashboard.html"), 1200);
         });

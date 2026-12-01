@@ -117,11 +117,10 @@
           <a href="rules.html">Rules &amp; policies</a>
           <a href="rules.html#complaints">Complaints &amp; refunds</a>
           <a href="contact.html">Contact us</a>
-          <a href="${GT.waLink("Hi GThrift, I need help with")}" target="_blank" rel="noopener">WhatsApp</a>
         </div>
         <div>
           <h4>Get in touch</h4>
-          <a href="${GT.waLink("Hi GThrift!")}" target="_blank" rel="noopener">WhatsApp: +${GT.esc(C.whatsappNumber)}</a>
+          <a href="${GT.waLink("Hi GThrift!")}" target="_blank" rel="noopener">Chat on WhatsApp</a>
           ${C.email ? `<a href="mailto:${GT.esc(C.email)}">${GT.esc(C.email)}</a>` : ""}
           ${socials}
         </div>
