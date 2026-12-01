@@ -139,7 +139,12 @@
       box.innerHTML = `<p class="muted">Loading…</p>`;
       f.replaceWith(box);
       const s = await GT.session().catch(() => null);
-      box.innerHTML = s
+      const p = s ? await GT.profile().catch(() => null) : null;
+      box.innerHTML = p && p.role === "admin"
+        ? `<h2 style="font-size:1.5rem">You're signed in as an admin</h2>
+           <p class="muted">Review listings, enquiries and orders from the admin panel.</p>
+           <a class="btn btn-primary" href="admin.html">Open admin panel</a>`
+        : s
         ? `<h2 style="font-size:1.5rem">You're signed in</h2>
            <p class="muted">Add your item from your seller dashboard. You'll see its review status there, plus enquiries and orders.</p>
            <a class="btn btn-primary" href="dashboard.html#new">Add a listing</a>`

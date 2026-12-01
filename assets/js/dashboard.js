@@ -37,7 +37,6 @@
     const { data } = await sb.from("profiles").select("*").eq("id", uid).maybeSingle();
     profile = data || { full_name: "", whatsapp: "", city: "", role: "seller" };
     $("hello").textContent = "Hi, " + (profile.full_name.split(" ")[0] || "seller") + " 👋";
-    $("admin-link").hidden = profile.role !== "admin";
     $("pf-email").value = session.user.email;
     $("pf-name").value = profile.full_name;
     $("pf-phone").value = profile.whatsapp;
@@ -125,6 +124,7 @@
   }
 
   await loadProfile();
+  if (profile.role === "admin") return location.replace("admin.html");
   await refresh();
   gate.hidden = true;
   $("app").hidden = false;

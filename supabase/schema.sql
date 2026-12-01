@@ -20,16 +20,23 @@ returns boolean language sql stable security definer set search_path = public as
   select exists (select 1 from public.profiles where id = auth.uid() and role = 'admin');
 $$;
 
+-- GThrift team: these emails become admins automatically when they sign up.
+create or replace function public.is_team_email(e text)
+returns boolean language sql immutable as $$
+  select lower(e) in ('i232500@isb.nu.edu.pk', 'i232586@isb.nu.edu.pk', 'i232588@isb.nu.edu.pk');
+$$;
+
 -- Create a profile automatically when someone signs up.
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
-  insert into public.profiles (id, full_name, whatsapp, city)
+  insert into public.profiles (id, full_name, whatsapp, city, role)
   values (
     new.id,
     left(coalesce(new.raw_user_meta_data->>'full_name', ''), 80),
     left(coalesce(new.raw_user_meta_data->>'whatsapp', ''), 20),
-    left(coalesce(new.raw_user_meta_data->>'city', ''), 60)
+    left(coalesce(new.raw_user_meta_data->>'city', ''), 60),
+    case when public.is_team_email(new.email) then 'admin' else 'seller' end
   )
   on conflict (id) do nothing;
   return new;
@@ -282,8 +289,14 @@ grant insert on public.enquiries to anon;
 grant usage, select on all sequences in schema public to anon, authenticated;
 grant execute on function public.is_admin(), public.listing_accepts_enquiries(bigint) to anon, authenticated;
 
+-- Promote team accounts that already exist.
+insert into public.profiles (id, full_name, role)
+select id, coalesce(raw_user_meta_data->>'full_name', ''), 'admin'
+from auth.users where public.is_team_email(email)
+on conflict (id) do update set role = 'admin';
+
 -- =====================================================================
--- AFTER you sign up on the website with your own email, make yourself admin
+-- To make some OTHER account an admin later
 -- (also creates the profile row if it's missing):
 --   insert into public.profiles (id, full_name, role)
 --   select id, coalesce(raw_user_meta_data->>'full_name', ''), 'admin'

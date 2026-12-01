@@ -88,7 +88,8 @@
 
       const sb = await GT.db();
       const params = new URLSearchParams(location.search);
-      const next = /^[a-z-]+\.html$/.test(params.get("next") || "") ? params.get("next") : "dashboard.html";
+      const nextParam = /^[a-z-]+\.html$/.test(params.get("next") || "") ? params.get("next") : null;
+      const goHome = async () => location.replace(nextParam || GT.homeFor(await GT.profile()));
       const base = location.origin + location.pathname.replace(/[^/]*$/, "");
 
       const VIEWS = {
@@ -121,7 +122,7 @@
       const mode = params.get("mode");
       if (mode === "reset") show("reset");
       else {
-        if (await GT.session()) { location.replace(next); return; }
+        if (await GT.session()) { await goHome(); return; }
         show(VIEWS[mode] ? mode : "signin");
       }
 
@@ -131,7 +132,7 @@
         busy(f, async () => {
           const { error } = await sb.auth.signInWithPassword({ email: $("si-email").value.trim(), password: $("si-pass").value });
           if (error) return GT.setStatus(f, /confirm/i.test(error.message) ? "Please confirm your email first (check your inbox)." : "Wrong email or password.", false);
-          location.replace(next);
+          await goHome();
         });
       });
 
@@ -148,7 +149,7 @@
             }
           });
           if (error) return GT.setStatus(f, /registered|exists/i.test(error.message) ? "An account with this email already exists. Try signing in." : error.message, false);
-          if (data.session) return location.replace("dashboard.html");
+          if (data.session) return goHome();
           f.reset();
           GT.setStatus(f, "Account created! Check your email and click the confirmation link, then sign in.", true);
         });
@@ -169,8 +170,8 @@
         busy(f, async () => {
           const { error } = await sb.auth.updateUser({ password: $("np-pass").value });
           if (error) return GT.setStatus(f, /session/i.test(error.message) ? "This reset link has expired. Please request a new one." : error.message, false);
-          GT.setStatus(f, "Password updated. Taking you to your dashboard…", true);
-          setTimeout(() => location.replace("dashboard.html"), 1200);
+          GT.setStatus(f, "Password updated. Signing you in…", true);
+          setTimeout(goHome, 1200);
         });
       });
     })();

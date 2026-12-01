@@ -183,6 +183,10 @@
     })
   );
   $("reload").addEventListener("click", load);
+  $("signout").addEventListener("click", async () => {
+    await sb.auth.signOut();
+    location.replace("index.html");
+  });
 
   /* ---------- actions ---------- */
   const run = async (promise) => {

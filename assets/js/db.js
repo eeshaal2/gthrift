@@ -77,14 +77,17 @@
     return data;
   };
 
-  // Show "Dashboard" in the nav once signed in
+  // Where a signed-in user belongs: admins → admin panel, sellers → dashboard
+  GT.homeFor = (profile) => (profile && profile.role === "admin" ? "admin.html" : "dashboard.html");
+
+  // Show "Dashboard" / "Admin panel" in the nav once signed in
   if (GT.dbEnabled) {
-    GT.session()
-      .then((s) => {
-        if (!s) return;
+    GT.profile()
+      .then((p) => {
+        if (!p) return;
         document.querySelectorAll("[data-account-link]").forEach((a) => {
-          a.textContent = "Dashboard";
-          a.href = "dashboard.html";
+          a.textContent = p.role === "admin" ? "Admin panel" : "Dashboard";
+          a.href = GT.homeFor(p);
         });
       })
       .catch(() => {});
