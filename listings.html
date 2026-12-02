@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Browse listings — GThrift</title>
   <meta name="description" content="Browse reviewed gaming item listings with prices in PKR. Filter by game, type and budget.">
-  <meta name="theme-color" content="#0b0d14">
+  <meta name="theme-color" content="#f6f7fb">
   <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -19,14 +19,15 @@
       <div class="container">
         <span class="eyebrow">Marketplace</span>
         <h1>Browse listings</h1>
-        <p>Every listing is reviewed before it goes live. Prices are fixed in PKR. Message us on any listing to ask questions before you buy.</p>
+        <p>Every listing is checked by our team. Fixed prices in PKR.</p>
       </div>
     </div>
 
     <section style="padding-top:2.5rem">
       <div class="container browse">
-        <aside class="card filters" aria-label="Filters">
-          <h3>Filter</h3>
+        <aside class="card filters" aria-label="Filters" id="filters">
+          <button type="button" class="filter-toggle" id="filter-toggle"><svg class="ico"><use href="#i-search"/></svg> Search &amp; filter <span class="muted small" id="filter-count"></span></button>
+          <h3 class="filter-title">Filter</h3>
           <div class="field">
             <label for="q">Search</label>
             <input id="q" type="search" placeholder="e.g. Redline, Invoker">
@@ -113,6 +114,7 @@
       }
 
       ["q", "game", "type", "min", "max", "avail", "sort"].forEach((id) => $(id).addEventListener("input", render));
+      $("filter-toggle").addEventListener("click", () => $("filters").classList.toggle("open"));
       $("reset").addEventListener("click", () => {
         ["q", "game", "type", "min", "max"].forEach((id) => ($(id).value = ""));
         $("avail").checked = true;

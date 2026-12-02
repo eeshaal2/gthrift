@@ -30,7 +30,7 @@ window.GTHRIFT_CONFIG = {
   // Social links (leave "" to hide).
   social: {
     facebook: "",
-    instagram: "",
+    instagram: "https://www.instagram.com/gthrift_23?gwpx=MXF2d2VvbHpuYzZhOQ==",
     tiktok: "",
     discord: ""
   }

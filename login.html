@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sign in — GThrift</title>
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#0b0d14">
+  <meta name="theme-color" content="#f6f7fb">
   <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -67,6 +67,16 @@
         <p class="auth-switch">Remembered it? <button class="link-btn" type="button" data-go="signin">Back to sign in</button></p>
       </div>
 
+      <!-- CHECK INBOX (after sign-up, when email confirmation is on) -->
+      <div data-view="inbox" hidden class="inbox-state">
+        <div class="bubble"><svg class="ico"><use href="#i-mail"/></svg></div>
+        <p>We sent a confirmation link to<br><strong id="inbox-email"></strong></p>
+        <p class="muted small">Click it to activate your account. Check spam or promotions if you don't see it within a minute.</p>
+        <button class="btn btn-ghost btn-sm" type="button" id="resend-btn">Resend email</button>
+        <p class="form-status" role="status" id="resend-status"></p>
+        <p class="auth-switch">Confirmed? <button class="link-btn" type="button" data-go="signin">Sign in</button></p>
+      </div>
+
       <!-- SET NEW PASSWORD (from reset link, or "Change password" in the dashboard) -->
       <div data-view="reset" hidden>
         <form class="form" id="reset-form">
@@ -96,7 +106,8 @@
         signin: ["Welcome back", "Sign in to buy, sell and check your messages", "Sign in"],
         signup: ["Create your GThrift account", "One free account to buy and sell. Sellers pay a fee only when an item sells.", "Create account"],
         forgot: ["Reset your password", "Enter your email and we'll send you a reset link.", "Reset password"],
-        reset: ["Set a new password", "Choose a new password for your account.", "New password"]
+        reset: ["Set a new password", "Choose a new password for your account.", "New password"],
+        inbox: ["Check your inbox", "One last step to activate your account.", "Confirm your email"]
       };
       function show(view, push) {
         document.querySelectorAll("[data-view]").forEach((v) => (v.hidden = v.dataset.view !== view));
@@ -115,6 +126,17 @@
         }
       }
       document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => show(b.dataset.go, true)));
+
+      let pendingEmail = "";
+      $("resend-btn").addEventListener("click", async () => {
+        const btn = $("resend-btn");
+        btn.disabled = true;
+        const { error } = await sb.auth.resend({ type: "signup", email: pendingEmail, options: { emailRedirectTo: base + "dashboard.html" } });
+        const st = $("resend-status");
+        st.textContent = error ? (/seconds|rate/i.test(error.message) ? "Please wait a minute before resending." : error.message) : "Sent again. Check your inbox.";
+        st.className = "form-status " + (error ? "err" : "ok");
+        setTimeout(() => (btn.disabled = false), 30000);
+      });
 
       const busy = async (form, fn) => {
         const btn = form.querySelector('[type="submit"]');
@@ -136,7 +158,12 @@
         const f = e.target;
         busy(f, async () => {
           const { error } = await sb.auth.signInWithPassword({ email: $("si-email").value.trim(), password: $("si-pass").value });
-          if (error) return GT.setStatus(f, /confirm/i.test(error.message) ? "Please confirm your email first (check your inbox)." : "Wrong email or password.", false);
+          if (error && /confirm/i.test(error.message)) {
+            pendingEmail = $("si-email").value.trim();
+            $("inbox-email").textContent = pendingEmail;
+            return show("inbox");
+          }
+          if (error) return GT.setStatus(f, "Wrong email or password.", false);
           await goHome();
         });
       });
@@ -155,8 +182,10 @@
           });
           if (error) return GT.setStatus(f, /registered|exists/i.test(error.message) ? "An account with this email already exists. Try signing in." : error.message, false);
           if (data.session) return goHome();
+          pendingEmail = $("su-email").value.trim();
           f.reset();
-          GT.setStatus(f, "Account created! Check your email and click the confirmation link, then sign in.", true);
+          $("inbox-email").textContent = pendingEmail;
+          show("inbox");
         });
       });
 
