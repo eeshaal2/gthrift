@@ -7,10 +7,10 @@
   <meta name="description" content="GThrift is a Pakistan-focused marketplace for gaming items. Free listings, prices in PKR, a flat 8% fee only when you sell, and every listing reviewed.">
   <meta property="og:title" content="GThrift — Pakistan's thrift store for gaming items">
   <meta property="og:description" content="List gaming items for free. Pay a flat 8% only when you sell. Prices in PKR.">
-  <meta name="theme-color" content="#f6f7fb">
+  <meta name="theme-color" content="#05060f">
   <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body>
@@ -19,6 +19,7 @@
   <main>
     <!-- HERO -->
     <section class="hero-v2">
+      <div class="sparkle" aria-hidden="true"></div><div class="sparkle b" aria-hidden="true"></div>
       <div class="container hero-grid">
         <div>
           <span class="eyebrow-chip"><b>New</b> Pakistan's gaming marketplace</span>
@@ -28,24 +29,26 @@
             <a class="btn btn-primary" href="sell.html"><svg class="ico"><use href="#i-upload"/></svg> Start selling</a>
             <a class="btn btn-ghost" href="listings.html"><svg class="ico"><use href="#i-search"/></svg> Browse items</a>
           </div>
-          <div class="hero-chips">
-            <span class="chip"><svg class="ico"><use href="#i-tag"/></svg> Free listings</span>
-            <span class="chip"><svg class="ico"><use href="#i-shield"/></svg> Reviewed by our team</span>
-            <span class="chip"><svg class="ico"><use href="#i-star"/></svg> Rated traders</span>
-          </div>
         </div>
 
         <div class="hero-art" aria-hidden="true">
-          <div class="orb"></div>
-          <div class="art-card">
-            <div class="art"><svg class="ico"><use href="#i-gamepad"/></svg></div>
-            <div class="row">
-              <div><div class="t">Your rare item</div><div class="s">Steam · In-game item</div></div>
-              <div class="p">Rs. 10,000</div>
-            </div>
+          <div class="glow"></div>
+          <div class="mock mock-a">
+            <div class="mart"><span class="tag">Dota 2</span><svg class="ico"><use href="#i-box"/></svg></div>
+            <div class="mt">Rare set</div>
+            <div class="mp">Rs. 6,500</div>
+          </div>
+          <div class="mock mock-c">
+            <div class="mart"><span class="tag">Rust</span><svg class="ico"><use href="#i-key"/></svg></div>
+            <div class="mt">Skin collection</div>
+            <div class="mp">Rs. 9,800</div>
+          </div>
+          <div class="mock mock-b">
+            <div class="mart"><span class="tag">CS2</span><svg class="ico"><use href="#i-gamepad"/></svg></div>
+            <div class="mt">Your rare item</div>
+            <div class="mp">Rs. 10,000</div>
           </div>
           <div class="float f1"><span class="dot-ico"><svg class="ico"><use href="#i-check"/></svg></span><div>Listing approved<small>Live on GThrift</small></div></div>
-          <div class="float f2"><span class="dot-ico"><svg class="ico"><use href="#i-star"/></svg></span><div>4.9 ★ seller<small>from real orders</small></div></div>
           <div class="float f3"><span class="dot-ico"><svg class="ico"><use href="#i-chat"/></svg></span><div>"Is it still available?"<small>New buyer question</small></div></div>
           <div class="float f4"><span class="dot-ico"><svg class="ico"><use href="#i-wallet"/></svg></span><div>You get Rs. 9,200<small>after the <span data-pct>8%</span> fee</small></div></div>
         </div>
@@ -55,11 +58,11 @@
     <!-- BROWSE BY GAME -->
     <section style="padding-top:3.5rem">
       <div class="container">
-        <div class="section-title">
-          <div><h2>Browse by game</h2><p>Tradable items only, checked against publisher rules.</p></div>
+        <div class="section-title" data-reveal>
+          <div><h2>Browse by game</h2></div>
           <a class="btn btn-ghost btn-sm" href="listings.html">All items <svg class="ico"><use href="#i-arrow"/></svg></a>
         </div>
-        <div class="game-tiles">
+        <div class="game-tiles" data-reveal-children>
           <a class="game-tile gt-1" href="listings.html?game=Counter-Strike%202"><span class="big">CS2</span><svg class="ico"><use href="#i-gamepad"/></svg><strong>Counter-Strike 2</strong><span class="sub">Skins</span></a>
           <a class="game-tile gt-2" href="listings.html?game=Dota%202"><span class="big">D2</span><svg class="ico"><use href="#i-gamepad"/></svg><strong>Dota 2</strong><span class="sub">Sets &amp; items</span></a>
           <a class="game-tile gt-3" href="listings.html?game=Rust"><span class="big">RS</span><svg class="ico"><use href="#i-gamepad"/></svg><strong>Rust</strong><span class="sub">Skins</span></a>
@@ -73,19 +76,19 @@
     <!-- LATEST -->
     <section style="padding-top:1.5rem">
       <div class="container">
-        <div class="section-title">
+        <div class="section-title" data-reveal>
           <div><h2>Fresh listings</h2></div>
           <a class="btn btn-ghost btn-sm" href="listings.html">View all <svg class="ico"><use href="#i-arrow"/></svg></a>
         </div>
-        <div class="grid grid-4" id="latest"></div>
+        <div class="grid grid-4" id="latest" data-reveal></div>
       </div>
     </section>
 
     <!-- HOW IT WORKS -->
     <section class="section-alt">
       <div class="container">
-        <div class="section-title" style="justify-content:center;text-align:center"><div><h2>How it works</h2><p>Four steps. We handle the trust part.</p></div></div>
-        <div class="icon-steps">
+        <div class="section-title" style="justify-content:center;text-align:center" data-reveal><div><h2>How it works</h2></div></div>
+        <div class="icon-steps" data-reveal-children>
           <div class="icon-step"><div class="bubble"><svg class="ico"><use href="#i-upload"/></svg></div><h3>List it free</h3><p>Add screenshots and your price</p></div>
           <div class="icon-step"><div class="bubble"><svg class="ico"><use href="#i-shield"/></svg></div><h3>We review it</h3><p>Usually within 24 hours</p></div>
           <div class="icon-step"><div class="bubble"><svg class="ico"><use href="#i-chat"/></svg></div><h3>Buyer orders</h3><p>Questions checked by GThrift</p></div>
@@ -97,8 +100,8 @@
     <!-- WHY -->
     <section>
       <div class="container">
-        <div class="section-title"><div><h2>Why gamers use GThrift</h2></div></div>
-        <div class="why-grid">
+        <div class="section-title" data-reveal><div><h2>Why gamers use GThrift</h2></div></div>
+        <div class="why-grid" data-reveal-children>
           <div class="why w1"><svg class="ico"><use href="#i-tag"/></svg><h3>Prices in PKR</h3><p>No dollars, no lowball haggling.</p></div>
           <div class="why w2"><svg class="ico"><use href="#i-shield"/></svg><h3>Every listing checked</h3><p>No stolen or banned-account items.</p></div>
           <div class="why w3"><svg class="ico"><use href="#i-star"/></svg><h3>Two-way reviews</h3><p>Buyers and sellers rate each other.</p></div>
@@ -110,11 +113,10 @@
     <!-- FEES -->
     <section style="padding-top:0">
       <div class="container">
-        <div class="fee-band">
+        <div class="fee-band" data-reveal>
           <div>
             <div class="big-pct" data-pct>8%</div>
             <h2 style="margin-top:.5rem">Only when it sells.</h2>
-            <p>Free to list. Nothing to pay if it doesn't sell.</p>
             <a class="btn btn-ghost btn-sm" href="pricing.html">Fee details</a>
           </div>
           <div class="card fee-calc" data-fee-calc>
@@ -133,7 +135,7 @@
     <!-- CTA -->
     <section style="padding-top:0">
       <div class="container">
-        <div class="cta-v2">
+        <div class="cta-v2" data-reveal>
           <h2>Inventory full of items you don't use?</h2>
           <p>Turn them into cash. Listing takes 3 minutes.</p>
           <div class="hero-cta" style="justify-content:center;margin:0">
@@ -141,7 +143,6 @@
             <a class="btn btn-ghost" href="login.html?mode=signup">Create free account</a>
           </div>
         </div>
-        <div class="rules-strip"><svg class="ico"><use href="#i-shield"/></svg> We only list items that can be traded under the game publisher's rules. <a href="rules.html">Read the rules</a></div>
       </div>
     </section>
   </main>
@@ -152,6 +153,7 @@
   <script src="assets/js/listings-data.js"></script>
   <script src="assets/js/main.js"></script>
   <script src="assets/js/db.js"></script>
+  <script src="assets/js/fx.js"></script>
   <script>
     (async function () {
       const all = (await GT.loadListings()).slice().sort((a, b) => (b.listedOn || "").localeCompare(a.listedOn || ""));

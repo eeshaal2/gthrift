@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sell your gaming item — GThrift</title>
   <meta name="description" content="List your eligible gaming item on GThrift for free. Set your price in PKR and pay a flat 8% only when it sells.">
-  <meta name="theme-color" content="#f6f7fb">
+  <meta name="theme-color" content="#05060f">
   <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body>
@@ -19,12 +19,13 @@
       <div class="container">
         <span class="eyebrow">For sellers</span>
         <h1>List your item for free</h1>
-        <p>Tell us about your item. We review it, help polish the listing, and publish it, usually within 24 hours. You only pay <span data-pct>8%</span> if it sells.</p>
+        <p>We review every listing and publish it within 24 hours. You pay <span data-pct>8%</span> only if it sells.</p>
       </div>
     </div>
 
     <section style="padding-top:2.5rem">
-      <div class="container detail">
+      <div class="container">
+      <div class="detail even">
         <form class="form" id="sell-form" data-gt-form="New seller listing" data-success="Listing submitted! We'll review it and message you on WhatsApp within 24 hours.">
           <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off">
 
@@ -108,17 +109,9 @@
               <li><h3>Get paid</h3><p>Deliver the item. After the buyer confirms, you're paid minus <span data-pct>8%</span>.</p></li>
             </ol>
           </div>
-          <div class="card pad">
-            <h3>Listing tips</h3>
-            <ul class="tick-list muted small">
-              <li>Use the exact in-game name in the title</li>
-              <li>Add clear screenshots or an inspect link</li>
-              <li>Check similar listings to price fairly</li>
-              <li>Reply quickly when buyers have questions</li>
-            </ul>
-          </div>
-          <div class="notice warn small"><strong>We won't accept:</strong> accounts from publishers that ban selling, stolen or shared accounts, cheats or boosting. <a href="rules.html#prohibited">Full list</a>.</div>
         </aside>
+      </div>
+      <div class="notice warn small" style="margin-top:1.25rem"><strong>We won't accept:</strong> accounts from publishers that ban selling, stolen or shared accounts, cheats or boosting. <a href="rules.html#prohibited">Full list</a>.</div>
       </div>
     </section>
   </main>
@@ -146,18 +139,18 @@
            <a class="btn btn-primary" href="admin.html">Open admin panel</a>`
         : s
         ? `<h2 style="font-size:1.5rem">You're signed in</h2>
-           <p class="muted">Add your item from My account. Upload up to 8 screenshots, then track its review status, buyer messages and sales there.</p>
+           <p class="muted">Add your item from My account and track its review, messages and sales there.</p>
            <a class="btn btn-primary" href="dashboard.html#new">Add a listing</a>`
         : `<h2 style="font-size:1.5rem">Create your free GThrift account</h2>
-           <p class="muted">One account to buy and sell. It takes a minute: name, WhatsApp number, email and a password. Then list items with screenshots and answer buyer questions from My account.</p>
+           <p class="muted">One account to buy and sell. Sign up in a minute.</p>
            <div class="hero-cta" style="margin:1.25rem 0 0">
              <a class="btn btn-primary" href="login.html?mode=signup&next=dashboard.html">Create free account</a>
              <a class="btn btn-ghost" href="login.html?next=dashboard.html">I already have an account</a>
            </div>
-           <ul class="tick-list muted small" style="margin-top:1.5rem">
+           <ul class="tick-list muted small">
              <li>Free to list. Pay <span>${GT.pct}</span> only when you sell</li>
-             <li>Upload up to 8 screenshots and edit your listings any time</li>
-             <li>Answer buyer questions and earn reviews that build your reputation</li>
+             <li>Upload up to 8 screenshots</li>
+             <li>Reply to buyers and earn reviews</li>
            </ul>`;
     })();
   </script>
