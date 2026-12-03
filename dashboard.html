@@ -53,7 +53,7 @@
 
       <section class="tab-panel" id="tab-purchases" hidden style="padding:0 0 3rem">
         <div class="card table-wrap"><table class="data"><thead><tr><th>Order</th><th>Item</th><th>Seller</th><th>Price</th><th>Status</th><th>Date</th><th></th></tr></thead><tbody id="t-purchases"></tbody></table></div>
-        <p class="muted small" style="margin-top:1rem">Pay only through the details GThrift sends you for your order ID. Once your order is completed, rate the seller to help other buyers.</p>
+        <p class="muted small" style="margin-top:1rem">Wait for GThrift to verify the item before paying. Share payment screenshots only in your private order chat. GThrift releases the seller payout after you approve delivery.</p>
       </section>
 
       <section class="tab-panel" id="tab-listings" hidden style="padding:0 0 3rem">
@@ -63,7 +63,7 @@
 
       <section class="tab-panel" id="tab-sales" hidden style="padding:0 0 3rem">
         <div class="card table-wrap"><table class="data"><thead><tr><th>Order</th><th>Item</th><th>Buyer</th><th>Price</th><th>GThrift fee</th><th>You receive</th><th>Status</th><th></th></tr></thead><tbody id="t-sales"></tbody></table></div>
-        <p class="muted small" style="margin-top:1rem">You're paid after the buyer confirms delivery. Order steps: awaiting payment → paid → delivered → completed.</p>
+        <p class="muted small" style="margin-top:1rem">Use the private GThrift chat to submit the item for verification. The buyer's payment is held for review; payout follows buyer approval and GThrift confirmation.</p>
       </section>
 
       <section class="tab-panel" id="tab-reviews" hidden style="padding:0 0 3rem">
@@ -93,6 +93,19 @@
     </div>
   </main>
 
+  <dialog id="purchase-request-dlg" style="width:min(520px,100% - 2rem)">
+    <div class="dialog-head"><h2>Purchase request</h2><button class="close-x" type="button" data-close aria-label="Close">×</button></div>
+    <div class="dialog-body">
+      <p id="pr-meta" class="muted"></p>
+      <p>The buyer is asking to purchase this listing. Accepting creates an order for both accounts and starts GThrift's private verification process.</p>
+      <div class="hero-cta" style="margin:0">
+        <button class="btn btn-primary" type="button" id="pr-accept">Yes, accept</button>
+        <button class="btn btn-danger" type="button" id="pr-decline">No, decline</button>
+      </div>
+      <p class="form-status" role="status"></p>
+    </div>
+  </dialog>
+
   <!-- Conversation -->
   <dialog id="thread-dlg">
     <div class="dialog-head"><h2 id="th-title">Conversation</h2><button class="close-x" type="button" data-close aria-label="Close">×</button></div>
@@ -108,6 +121,24 @@
         <p class="form-status" role="status"></p>
       </form>
       <div class="notice small" id="th-closed" hidden></div>
+    </div>
+  </dialog>
+
+  <!-- Private order conversations -->
+  <dialog id="order-chat-dlg">
+    <div class="dialog-head"><h2 id="oc-title">Order chat</h2><button class="close-x" type="button" data-close aria-label="Close">×</button></div>
+    <div class="dialog-body">
+      <div class="thread-meta" id="oc-meta"></div>
+      <div class="notice warn small">This chat is private between you and GThrift. Share only information needed to verify or complete this order; never send one-time login codes.</div>
+      <div class="chat" id="oc-chat"></div>
+      <form class="reply-box" id="oc-form">
+        <textarea id="oc-body" maxlength="2000" placeholder="Message GThrift privately…"></textarea>
+        <div class="form-row">
+          <div class="field"><label for="oc-image">Attach image <span class="muted">(JPG, PNG, WebP; up to 5 MB)</span></label><input id="oc-image" type="file" accept="image/jpeg,image/png,image/webp"></div>
+          <button class="btn btn-primary btn-sm" type="submit">Send privately</button>
+        </div>
+        <p class="form-status" role="status"></p>
+      </form>
     </div>
   </dialog>
 

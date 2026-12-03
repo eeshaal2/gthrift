@@ -35,6 +35,7 @@
   const avg = (rs) => (rs.length ? (rs.reduce((s, r) => s + r.rating, 0) / rs.length).toFixed(1) : null);
 
   let listings = [], threads = [], messages = [], orders = [], profiles = [], reviews = [];
+  let orderFilter = "current";
   const msgsOf = (tid) => messages.filter((m) => m.enquiry_id === tid);
   const threadById = (id) => threads.find((t) => t.id === Number(id));
 
@@ -160,9 +161,14 @@
   }
 
   function renderOrders() {
-    $("c-orders").textContent = orders.filter((o) => !["completed", "cancelled", "refunded"].includes(o.status)).length;
-    $("t-orders").innerHTML = orders.length
-      ? orders.map((o) => `<tr>
+    const currentOrders = orders.filter((o) => o.status !== "completed");
+    const doneOrders = orders.filter((o) => o.status === "completed");
+    $("c-orders").textContent = currentOrders.length;
+    $("c-current-orders").textContent = currentOrders.length;
+    $("c-done-orders").textContent = doneOrders.length;
+    const shown = orderFilter === "completed" ? doneOrders : currentOrders;
+    $("t-orders").innerHTML = shown.length
+      ? shown.map((o) => `<tr>
           <td><strong>${GT.ordCode(o.id)}</strong><div class="muted">${GT.date(o.created_at)}</div></td>
           <td>${esc(o.listings?.title)}<div class="muted">${esc(GT.code(o.listing_id))}</div></td>
           <td>${esc(o.seller?.full_name)}<div>${wa(o.seller?.whatsapp, `Hi, GThrift here about order ${GT.ordCode(o.id)}.`)}</div></td>
@@ -170,10 +176,28 @@
           <td>${GT.pkr(o.price)}</td>
           <td style="color:var(--green)">${GT.pkr(o.commission)}</td>
           <td>${GT.pkr(o.seller_payout)}</td>
-          <td>${select("data-order-status", o.id, o.status, ["awaiting_payment", "paid", "delivered", "completed", "cancelled", "refunded"])}</td>
+          <td>${GT.pill(o.status, GT.orderLabel(o.status, "admin"))}
+            ${o.status === "completed" ? "" : select("data-order-status", o.id, o.status, nextOrderStatuses(o.status))}</td>
           <td><input value="${esc(o.payment_ref)}" data-order-ref="${o.id}" placeholder="TID / ref" style="min-width:130px;padding:.4rem .6rem;font-size:.88rem"></td>
+          <td><div class="actions">
+            <button class="btn btn-ghost btn-xs" data-order-chat="${o.id}" data-audience="seller">Seller</button>
+            <button class="btn btn-ghost btn-xs" data-order-chat="${o.id}" data-audience="buyer">Buyer</button>
+          </div></td>
         </tr>`).join("")
-      : empty(9, "No orders yet. Create one from a conversation.");
+      : empty(10, orderFilter === "completed" ? "No deals done yet." : "No current dealings.");
+  }
+
+  function nextOrderStatuses(status) {
+    const next = {
+      awaiting_payment: ["item_submitted", "cancelled"],
+      item_submitted: ["item_verified", "cancelled"],
+      item_verified: ["cancelled"],
+      buyer_paid: ["payment_verified", "refunded"],
+      payment_verified: ["delivered", "refunded"],
+      delivered: ["refunded"],
+      buyer_approved: ["completed", "refunded"]
+    };
+    return [status, ...(next[status] || [])];
   }
 
   function renderAllListings() {
@@ -233,10 +257,17 @@
   $("app").hidden = false;
 
   /* ---------- tabs / header ---------- */
-  document.querySelectorAll(".tabs button").forEach((b) =>
+  document.querySelectorAll(".tabs > button[data-tab]").forEach((b) =>
     b.addEventListener("click", () => {
-      document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("active", x === b));
+      document.querySelectorAll(".tabs > button[data-tab]").forEach((x) => x.classList.toggle("active", x === b));
       document.querySelectorAll(".tab-panel").forEach((p) => (p.hidden = p.id !== "tab-" + b.dataset.tab));
+    })
+  );
+  document.querySelectorAll("[data-order-filter]").forEach((b) =>
+    b.addEventListener("click", () => {
+      orderFilter = b.dataset.orderFilter;
+      document.querySelectorAll("[data-order-filter]").forEach((x) => x.classList.toggle("active", x === b));
+      renderOrders();
     })
   );
   $("reload").addEventListener("click", load);
@@ -255,7 +286,7 @@
 
   /* ---------- click actions ---------- */
   document.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-approve],[data-reject],[data-mapprove],[data-mreject],[data-open-thread],[data-msg-approve],[data-msg-reject],[data-del-review]");
+    const t = e.target.closest("[data-approve],[data-reject],[data-mapprove],[data-mreject],[data-open-thread],[data-msg-approve],[data-msg-reject],[data-del-review],[data-order-chat]");
     if (!t) return;
     const d = t.dataset;
     if (d.approve) {
@@ -279,6 +310,7 @@
       if (why !== null) run(sb.rpc("moderate_message", { p_id: Number(d.msgReject), p_approve: false, p_note: why }));
     }
     if (d.openThread) openThread(d.openThread);
+    if (d.orderChat) openOrderChat(d.orderChat, d.audience);
     if (d.delReview && confirm("Delete this review permanently?")) run(sb.from("reviews").delete().eq("id", d.delReview));
   });
 
@@ -286,7 +318,12 @@
     const t = e.target;
     if (t.dataset.listingStatus) run(sb.from("listings").update({ status: t.value }).eq("id", t.dataset.listingStatus));
     if (t.dataset.orderStatus) {
+      const current = orders.find((o) => o.id === Number(t.dataset.orderStatus));
+      if (t.value === "completed" && !confirm("Mark Deal done? Confirm the buyer approved delivery and the seller payout has been sent.")) return load();
+      if (t.value === "item_verified" && !confirm("Confirm the seller's item/credentials were verified. The buyer will now be asked to pay GThrift.")) return load();
+      if (t.value === "delivered" && !confirm("Confirm the verified item has been sent to the buyer in their private order chat.")) return load();
       if (["cancelled", "refunded"].includes(t.value) && !confirm(`Mark this order as ${t.value}? The listing goes back on sale.`)) return load();
+      if (!current) return load();
       run(sb.from("orders").update({ status: t.value }).eq("id", t.dataset.orderStatus));
     }
     if (t.dataset.orderRef) run(sb.from("orders").update({ payment_ref: t.value.trim() }).eq("id", t.dataset.orderRef));
@@ -310,7 +347,6 @@
       <span>Seller: <strong style="color:var(--text)">${esc(L.profiles?.full_name || "—")}</strong> ${wa(L.profiles?.whatsapp)}</span>
       <a href="listing.html?id=${L.id}" target="_blank">View listing →</a>`;
     $("th-chat").innerHTML = GT.renderMessages(msgsOf(t.id), "admin", { adminTools: true });
-    $("th-order").hidden = !(L.status === "approved" && t.status !== "ordered");
     $("th-close").textContent = t.status === "closed" ? "Reopen conversation" : "Close conversation";
     GT.setStatus($("th-form"), "", true);
     if (!tdlg.open) tdlg.showModal();
@@ -328,52 +364,95 @@
     openThread(currentThread.id);
   });
 
+  /* ---------- private order conversations ---------- */
+  const ocdlg = $("order-chat-dlg");
+  const ocform = $("oc-form");
+  let orderChatCurrent = null, orderChatAudience = "seller";
+
+  async function openOrderChat(orderId, audience) {
+    orderChatCurrent = orders.find((o) => o.id === Number(orderId));
+    if (!orderChatCurrent) return;
+    orderChatAudience = audience || orderChatAudience || "seller";
+    $("oc-title").textContent = `Order ${GT.ordCode(orderChatCurrent.id)} · GThrift`;
+    $("oc-meta").innerHTML = `${esc(orderChatCurrent.listings?.title || "Listing")} · ${GT.pkr(orderChatCurrent.price)} · ${GT.pill(orderChatCurrent.status, GT.orderLabel(orderChatCurrent.status, "admin"))}`;
+    document.querySelectorAll("[data-order-audience]").forEach((b) =>
+      b.classList.toggle("active", b.dataset.orderAudience === orderChatAudience)
+    );
+    $("oc-chat").innerHTML = `<p class="muted small">Loading private conversation…</p>`;
+    $("oc-body").value = "";
+    $("oc-image").value = "";
+    GT.setStatus(ocform, "", true);
+    if (!ocdlg.open) ocdlg.showModal();
+    const { data, error } = await sb.from("order_messages").select("*")
+      .eq("order_id", orderChatCurrent.id).eq("audience_role", orderChatAudience).order("created_at");
+    if (error) {
+      $("oc-chat").innerHTML = `<p class="muted small">Couldn't load this conversation: ${esc(error.message)}</p>`;
+      return;
+    }
+    const rendered = [];
+    for (const m of data || []) {
+      let attachment = "";
+      if (m.attachment_path) {
+        const signed = await sb.storage.from("order-private").createSignedUrl(m.attachment_path, 300);
+        if (signed.error) console.error(signed.error);
+        else attachment = `<a href="${esc(signed.data.signedUrl)}" target="_blank" rel="noopener"><img class="order-attachment" src="${esc(signed.data.signedUrl)}" alt="Order chat attachment"></a>`;
+      }
+      rendered.push(`<div class="msg ${m.sender_id === session.user.id ? "mine" : ""} ${m.sender_role === "admin" ? "team" : ""}">
+        <div class="msg-head"><strong>${m.sender_id === session.user.id ? "You" : m.sender_role === "buyer" ? "Buyer" : m.sender_role === "seller" ? "Seller" : "GThrift team"}</strong><span>${GT.time(m.created_at)}</span></div>
+        ${m.body ? `<div class="msg-body">${esc(m.body)}</div>` : ""}${attachment}
+      </div>`);
+    }
+    $("oc-chat").innerHTML = rendered.length ? rendered.join("") : `<p class="muted center small">No messages yet.</p>`;
+    $("oc-chat").scrollTop = $("oc-chat").scrollHeight;
+  }
+
+  document.querySelectorAll("[data-order-audience]").forEach((b) =>
+    b.addEventListener("click", () => {
+      orderChatAudience = b.dataset.orderAudience;
+      if (orderChatCurrent) openOrderChat(orderChatCurrent.id, orderChatAudience);
+    })
+  );
+
+  ocform.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const body = $("oc-body").value.trim();
+    const file = $("oc-image").files[0];
+    if (!body && !file) return GT.setStatus(ocform, "Write a message or attach an image.", false);
+    if (file && (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 5 * 1024 * 1024)) {
+      return GT.setStatus(ocform, "Choose a JPG, PNG, or WebP image up to 5 MB.", false);
+    }
+    const button = ocform.querySelector('[type="submit"]');
+    button.disabled = true;
+    try {
+      let path = "";
+      if (file) {
+        const ext = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }[file.type];
+        path = `${orderChatCurrent.id}/${orderChatAudience}/${session.user.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+        const upload = await sb.storage.from("order-private").upload(path, file, { contentType: file.type, upsert: false });
+        if (upload.error) throw upload.error;
+      }
+      const { error } = await sb.rpc("send_order_message", {
+        p_order: orderChatCurrent.id,
+        p_audience: orderChatAudience,
+        p_body: body,
+        p_attachment_path: path
+      });
+      if (error) throw error;
+      const orderId = orderChatCurrent.id;
+      await load();
+      $("oc-body").value = "";
+      $("oc-image").value = "";
+      await openOrderChat(orderId, orderChatAudience);
+    } catch (error) {
+      GT.setStatus(ocform, "Couldn't send: " + error.message, false);
+    } finally {
+      button.disabled = false;
+    }
+  });
+
   $("th-close").addEventListener("click", () =>
     run(sb.from("enquiries").update({ status: currentThread.status === "closed" ? "open" : "closed" }).eq("id", currentThread.id))
   );
-
-  /* ---------- create order ---------- */
-  const odlg = $("order-dlg");
-  const oform = $("order-form");
-  const feeHint = () => {
-    const p = Number($("od-price").value) || 0;
-    const fee = Math.round(p * GT.rate);
-    $("od-fee").textContent = `GThrift fee ${GT.pkr(fee)} · seller receives ${GT.pkr(p - fee)}`;
-  };
-  $("od-price").addEventListener("input", feeHint);
-
-  $("th-order").addEventListener("click", () => {
-    const t = currentThread;
-    const L = t.listings || {};
-    oform.reset();
-    GT.setStatus(oform, "", true);
-    $("od-summary").innerHTML = `<strong>${esc(L.title)}</strong> (${esc(GT.code(t.listing_id))})<br>
-      Buyer: ${esc(t.profiles?.full_name || "—")} · Seller: ${esc(L.profiles?.full_name || "—")}<br>
-      Creating the order reserves the listing and shows it in both users' accounts.`;
-    $("od-price").value = L.price || "";
-    feeHint();
-    odlg.showModal();
-  });
-
-  oform.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const t = currentThread;
-    const { error } = await sb.from("orders").insert({
-      listing_id: t.listing_id,
-      enquiry_id: t.id,
-      seller_id: t.listings.seller_id,
-      buyer_id: t.buyer_id,
-      price: Math.round(Number($("od-price").value)),
-      commission_rate: GT.rate,
-      payment_ref: $("od-ref").value.trim(),
-      notes: $("od-notes").value.trim()
-    });
-    if (error) return GT.setStatus(oform, error.message, false);
-    odlg.close();
-    tdlg.close();
-    await load();
-    document.querySelector('[data-tab="orders"]').click();
-  });
 
   /* ---------- CSV export (for the traction report) ---------- */
   $("export").addEventListener("click", () => {

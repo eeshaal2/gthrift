@@ -348,9 +348,9 @@ legend { padding: 0 0.5rem; font-family: var(--display); font-weight: 600; }
 .btn-xs { padding: 0.3rem 0.7rem; font-size: 0.82rem; }
 .btn-danger { background: transparent; color: var(--red); border-color: rgba(255, 92, 122, 0.4); }
 .pill { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; background: var(--surface-2); color: var(--muted); }
-.pill.pending, .pill.awaiting_payment, .pill.new, .pill.reserved { background: rgba(255, 181, 71, 0.16); color: var(--amber); }
-.pill.approved, .pill.completed, .pill.paid, .pill.ordered { background: rgba(46, 229, 157, 0.16); color: var(--green); }
-.pill.delivered, .pill.contacted { background: rgba(124, 92, 255, 0.2); color: #b9a8ff; }
+.pill.pending, .pill.awaiting_payment, .pill.item_submitted, .pill.item_verified, .pill.new, .pill.reserved { background: rgba(255, 181, 71, 0.16); color: var(--amber); }
+.pill.approved, .pill.completed, .pill.paid, .pill.payment_verified, .pill.buyer_approved, .pill.ordered { background: rgba(46, 229, 157, 0.16); color: var(--green); }
+.pill.delivered, .pill.buyer_paid, .pill.contacted { background: rgba(124, 92, 255, 0.2); color: #b9a8ff; }
 .pill.rejected, .pill.cancelled, .pill.refunded { background: rgba(255, 92, 122, 0.16); color: var(--red); }
 .pill.sold { background: rgba(46, 229, 157, 0.1); color: var(--green); }
 dialog { background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius); padding: 0; width: min(720px, 100% - 2rem); max-height: 90vh; box-shadow: var(--shadow); }
@@ -382,6 +382,7 @@ dialog::backdrop { background: rgba(2, 3, 10, 0.7); backdrop-filter: blur(4px); 
 .msg-head { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.78rem; color: var(--muted); margin-bottom: 0.2rem; }
 .msg-head strong { color: var(--text); }
 .msg-body { white-space: pre-wrap; word-break: break-word; font-size: 0.95rem; }
+.order-attachment { display: block; max-width: min(320px, 100%); max-height: 280px; object-fit: contain; border-radius: 8px; margin-top: 0.5rem; }
 .msg-state { font-size: 0.78rem; margin-top: 0.35rem; }
 .msg-state.pending { color: var(--amber); }
 .msg-state.rejected { color: var(--red); }
