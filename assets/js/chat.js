@@ -6,30 +6,7 @@
   GT.LABEL = {
     pending: "Waiting for review", approved: "Live", rejected: "Changes needed", reserved: "Order in progress",
     sold: "Sold", removed: "Withdrawn", awaiting_payment: "Awaiting payment", paid: "Paid", delivered: "Delivered",
-    item_submitted: "Item submitted for verification", item_verified: "Payment requested",
-    buyer_paid: "Payment submitted", payment_verified: "Payment verified", buyer_approved: "Buyer approved",
-    completed: "Deal done", cancelled: "Cancelled", refunded: "Refunded", open: "Open", ordered: "Order created", closed: "Closed"
-  };
-  GT.ORDER_LABEL = {
-    awaiting_payment: "Awaiting payment",
-    item_submitted: "Item submitted for verification",
-    item_verified: "Payment requested",
-    buyer_paid: "Payment submitted",
-    payment_verified: "Payment verified",
-    delivered: "Waiting for buyer approval",
-    buyer_approved: "Buyer approved",
-    completed: "Deal done",
-    cancelled: "Cancelled",
-    refunded: "Refunded"
-  };
-  GT.orderLabel = (status, role) => {
-    if (status === "awaiting_payment" && role === "buyer") return "Waiting for you to pay";
-    if (status === "item_verified" && role === "seller") return "Waiting for buyer payment";
-    if (status === "delivered" && role === "buyer") return "Item ready for your review";
-    if (status === "delivered" && role === "seller") return "Waiting for buyer approval";
-    if (status === "buyer_approved" && role === "buyer") return "Delivery approved";
-    if (status === "buyer_approved" && role === "seller") return "Ready for payout";
-    return GT.ORDER_LABEL[status] || status;
+    completed: "Completed", cancelled: "Cancelled", refunded: "Refunded", open: "Open", ordered: "Order created", closed: "Closed"
   };
   GT.pill = (status, label) => `<span class="pill ${esc(status)}">${esc(label || GT.LABEL[status] || status)}</span>`;
   GT.date = (s) => (s ? new Date(s).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "");
@@ -82,10 +59,6 @@
   // Overall state of a conversation for the given viewer → [label, pill class]
   GT.threadState = (msgs, me, thread) => {
     if (thread && thread.status === "ordered") return ["Order created", "approved"];
-    if (thread && thread.status === "seller_pending")
-      return [me === "seller" ? "Your response needed" : "Waiting for seller", "pending"];
-    if (thread && thread.status === "seller_declined")
-      return ["Seller declined", "rejected"];
     if (thread && thread.status === "closed") return ["Closed", "removed"];
     if (!msgs.length) return ["—", ""];
     if (me === "admin") {

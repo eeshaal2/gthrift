@@ -2,7 +2,6 @@
    GThrift — site configuration
    Edit these values before you deploy. Nothing else needs to change.
    ============================================================ */
-const localDemo = ["localhost", "127.0.0.1", "::1"].includes(window.location.hostname);
 window.GTHRIFT_CONFIG = {
   brand: "GThrift",
   tagline: "Pakistan's thrift store for gaming items",
@@ -25,8 +24,8 @@ window.GTHRIFT_CONFIG = {
   // Project URL and the publishable (or "anon public") key — never the secret/service_role key.
   // The publishable key is safe to put here; the database rules in supabase/schema.sql protect the data.
   // While these are empty, the site uses the static listings in listings-data.js instead.
-  supabaseUrl: localDemo ? "" : "https://wowcgagqkmjsnwigivtu.supabase.co",
-  supabaseAnonKey: localDemo ? "" : "sb_publishable_2QvBHW7q4AoaIG0pZ7QD3A_fp_w9wC1",
+  supabaseUrl: "https://wowcgagqkmjsnwigivtu.supabase.co",
+  supabaseAnonKey: "sb_publishable_2QvBHW7q4AoaIG0pZ7QD3A_fp_w9wC1",
 
   // Social links (leave "" to hide).
   social: {

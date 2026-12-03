@@ -61,12 +61,8 @@
       </section>
 
       <section class="tab-panel" id="tab-orders" hidden style="padding:0 0 3rem">
-        <div class="tabs" role="tablist" style="margin-top:0">
-          <button class="active" data-order-filter="current">Current dealings <span class="count" id="c-current-orders">0</span></button>
-          <button data-order-filter="completed">Deals done <span class="count" id="c-done-orders">0</span></button>
-        </div>
-        <div class="card table-wrap"><table class="data"><thead><tr><th>Order</th><th>Listing</th><th>Seller</th><th>Buyer</th><th>Price</th><th>Fee</th><th>Payout</th><th>Status</th><th>Payment ref</th><th>Private chats</th></tr></thead><tbody id="t-orders"></tbody></table></div>
-        <p class="muted small" style="margin-top:1rem">Review seller-provided item credentials privately, verify payment screenshots, deliver the item in the buyer chat, then mark <strong>Deal done</strong> only after buyer approval and seller payout.</p>
+        <div class="card table-wrap"><table class="data"><thead><tr><th>Order</th><th>Listing</th><th>Seller</th><th>Buyer</th><th>Price</th><th>Fee</th><th>Payout</th><th>Status</th><th>Payment ref</th></tr></thead><tbody id="t-orders"></tbody></table></div>
+        <p class="muted small" style="margin-top:1rem">Flow: <strong>awaiting payment</strong> (listing reserved) → <strong>paid</strong> → <strong>delivered</strong> → <strong>completed</strong> (listing sold, commission counted, both sides can review). Cancelled/refunded puts the listing back on sale.</p>
       </section>
 
       <section class="tab-panel" id="tab-listings" hidden style="padding:0 0 3rem">
@@ -92,7 +88,10 @@
       <form class="reply-box" id="th-form">
         <textarea id="th-body" maxlength="2000" placeholder="Message both buyer and seller as GThrift team…"></textarea>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap">
-          <button class="btn btn-ghost btn-xs" type="button" id="th-close">Close conversation</button>
+          <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+            <button class="btn btn-primary btn-xs" type="button" id="th-order">Create order</button>
+            <button class="btn btn-ghost btn-xs" type="button" id="th-close">Close conversation</button>
+          </div>
           <button class="btn btn-primary btn-sm" type="submit">Send as GThrift team</button>
         </div>
         <p class="form-status" role="status"></p>
@@ -100,26 +99,22 @@
     </div>
   </dialog>
 
-  <!-- Private buyer/seller order chats -->
-  <dialog id="order-chat-dlg">
-    <div class="dialog-head"><h2 id="oc-title">Order chat</h2><button class="close-x" type="button" data-close aria-label="Close">×</button></div>
-    <div class="dialog-body">
-      <div class="thread-meta" id="oc-meta"></div>
-      <div class="tabs" role="tablist">
-        <button class="active" type="button" data-order-audience="seller">Private chat with seller</button>
-        <button type="button" data-order-audience="buyer">Private chat with buyer</button>
+  <!-- Create order -->
+  <dialog id="order-dlg">
+    <div class="dialog-head"><h2>Create order</h2><button class="close-x" type="button" data-close aria-label="Close">×</button></div>
+    <form class="form dialog-body" id="order-form">
+      <div class="notice small" id="od-summary"></div>
+      <div class="form-row">
+        <div class="field"><label for="od-price">Agreed price (PKR)</label><div class="input-pkr"><input id="od-price" type="number" min="1" required></div><div class="hint" id="od-fee"></div></div>
+        <div class="field"><label for="od-ref">Payment reference <span class="muted">(optional)</span></label><input id="od-ref" maxlength="120" placeholder="e.g. JazzCash TID"></div>
       </div>
-      <div class="notice warn small">Only the selected participant and GThrift can see this conversation. Use the seller chat to review the item; share verified delivery instructions only in the buyer chat.</div>
-      <div class="chat" id="oc-chat"></div>
-      <form class="reply-box" id="oc-form">
-        <textarea id="oc-body" maxlength="2000" placeholder="Message privately…"></textarea>
-        <div class="form-row">
-          <div class="field"><label for="oc-image">Attach image <span class="muted">(JPG, PNG, WebP; up to 5 MB)</span></label><input id="oc-image" type="file" accept="image/jpeg,image/png,image/webp"></div>
-          <button class="btn btn-primary btn-sm" type="submit">Send privately</button>
-        </div>
-        <p class="form-status" role="status"></p>
-      </form>
-    </div>
+      <div class="field"><label for="od-notes">Internal notes <span class="muted">(optional)</span></label><textarea id="od-notes" maxlength="1000" style="min-height:70px"></textarea></div>
+      <div class="hero-cta" style="margin:0">
+        <button class="btn btn-primary" type="submit">Create order &amp; reserve listing</button>
+        <button class="btn btn-ghost" type="button" data-close>Cancel</button>
+      </div>
+      <p class="form-status" role="status"></p>
+    </form>
   </dialog>
 
   <footer id="site-footer"></footer>

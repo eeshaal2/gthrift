@@ -59,11 +59,7 @@
                 <div><strong>${esc(t.listing_title)}</strong><div class="muted">${esc(GT.code(t.listing_id))} · ${GT.pkr(t.listing_price)}</div></div></div></td>
               <td>${esc(t.other_name || "—")}<div class="muted">${t.my_role === "buyer" ? "Seller" : "Buyer"}</div></td>
               <td>${t.my_role === "buyer" ? (t.intent === "buy" ? "Buying" : "Your question") : t.intent === "buy" ? "Purchase request" : "Buyer question"}</td>
-              <td>${GT.pill(cls, label)}
-                ${t.my_role === "seller" && t.intent === "buy" && t.status === "seller_pending"
-                  ? `<div class="actions" style="margin-top:.4rem"><button class="btn btn-primary btn-xs" data-purchase-response="accept" data-enquiry="${t.id}">Accept</button><button class="btn btn-danger btn-xs" data-purchase-response="decline" data-enquiry="${t.id}">Decline</button></div>`
-                  : ""}
-              </td>
+              <td>${GT.pill(cls, label)}</td>
               <td class="muted">${GT.time(t.updated_at)}</td>
             </tr>`;
           })
@@ -123,14 +119,9 @@
             <td><a href="listing.html?id=${o.listing_id}">${esc(o.listing_title)}</a></td>
             <td>${esc(o.other_name || "—")}</td>
             <td>${GT.pkr(o.price)}</td>
-            <td>${GT.pill(o.status, GT.orderLabel(o.status, o.my_role))}</td>
+            <td>${GT.pill(o.status)}</td>
             <td class="muted">${GT.date(o.completed_at || o.created_at)}</td>
-            <td><div class="actions">
-              <button class="btn btn-ghost btn-xs" data-order-chat="${o.id}">Chat GThrift</button>
-              ${o.status === "item_verified" ? `<button class="btn btn-primary btn-xs" data-paid="${o.id}">I’ve paid</button>` : ""}
-              ${o.status === "delivered" ? `<button class="btn btn-primary btn-xs" data-delivery-ok="${o.id}">Confirm received</button>` : ""}
-              ${reviewBtn(o)}
-            </div></td></tr>`).join("")
+            <td>${reviewBtn(o)}</td></tr>`).join("")
       : empty(7, `No purchases yet. <a href="listings.html">Browse items →</a>`);
 
     $("t-sales").innerHTML = sales.length
@@ -141,8 +132,8 @@
             <td>${GT.pkr(o.price)}</td>
             <td class="muted">− ${GT.pkr(o.commission)}</td>
             <td><strong style="color:var(--green)">${GT.pkr(o.seller_payout)}</strong></td>
-            <td>${GT.pill(o.status, GT.orderLabel(o.status, o.my_role))}</td>
-            <td><div class="actions"><button class="btn btn-ghost btn-xs" data-order-chat="${o.id}">Chat GThrift</button>${reviewBtn(o)}</div></td></tr>`).join("")
+            <td>${GT.pill(o.status)}</td>
+            <td>${reviewBtn(o)}</td></tr>`).join("")
       : empty(8, "No sales yet.");
   }
 
@@ -340,137 +331,13 @@
 
   $("new-btn").addEventListener("click", () => openEditor());
   document.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-edit],[data-withdraw],[data-new],[data-thread],[data-review],[data-purchase-response],[data-order-chat],[data-paid],[data-delivery-ok]");
+    const t = e.target.closest("[data-edit],[data-withdraw],[data-new],[data-thread],[data-review]");
     if (!t) return;
     if (t.dataset.new !== undefined) openEditor();
     if (t.dataset.edit) openEditor(listings.find((l) => String(l.id) === t.dataset.edit));
     if (t.dataset.withdraw) withdraw(t.dataset.withdraw);
     if (t.dataset.thread) openThread(t.dataset.thread);
     if (t.dataset.review) openReview(t.dataset.review);
-    if (t.dataset.purchaseResponse) respondToPurchase(t.dataset.enquiry, t.dataset.purchaseResponse);
-    if (t.dataset.orderChat) openOrderChat(t.dataset.orderChat);
-    if (t.dataset.paid) markPaid(t.dataset.paid);
-    if (t.dataset.deliveryOk) confirmDelivery(t.dataset.deliveryOk);
-  });
-
-  async function respondToPurchase(enquiryId, response) {
-    const accept = response === "accept";
-    const { error } = await sb.rpc("respond_to_purchase_request", {
-      p_enquiry: Number(enquiryId), p_accept: accept
-    });
-    if (error) return alert(error.message);
-    await Promise.all([loadThreads(), loadOrders()]);
-    if (accept) showTab("sales");
-    showPendingPurchasePrompt();
-  }
-
-  const purchaseDlg = $("purchase-request-dlg");
-  function showPendingPurchasePrompt() {
-    const request = threads.find((t) => t.my_role === "seller" && t.intent === "buy" && t.status === "seller_pending");
-    if (!request || purchaseDlg.open) return;
-    purchaseDlg.dataset.enquiry = request.id;
-    $("pr-meta").textContent = `${request.listing_title} · ${GT.pkr(request.listing_price)} · Buyer: ${request.other_name || "GThrift user"}`;
-    purchaseDlg.showModal();
-  }
-  $("pr-accept").addEventListener("click", async () => {
-    const id = purchaseDlg.dataset.enquiry;
-    purchaseDlg.close();
-    await respondToPurchase(id, "accept");
-  });
-  $("pr-decline").addEventListener("click", async () => {
-    const id = purchaseDlg.dataset.enquiry;
-    purchaseDlg.close();
-    await respondToPurchase(id, "decline");
-  });
-  showPendingPurchasePrompt();
-
-  async function markPaid(orderId) {
-    if (!confirm("Confirm that you have paid GThrift? Attach the transaction screenshot in your private order chat first.")) return;
-    const { error } = await sb.rpc("buyer_mark_paid", { p_order: Number(orderId) });
-    if (error) return alert(error.message);
-    await loadOrders();
-  }
-
-  async function confirmDelivery(orderId) {
-    if (!confirm("Confirm that the item/credentials were received and work as agreed?")) return;
-    const { error } = await sb.rpc("buyer_confirm_delivery", { p_order: Number(orderId) });
-    if (error) return alert(error.message);
-    await loadOrders();
-  }
-
-  const ocdlg = $("order-chat-dlg");
-  const ocform = $("oc-form");
-  let orderChatCurrent = null;
-
-  async function openOrderChat(orderId) {
-    const order = orders.find((o) => o.id === Number(orderId));
-    if (!order) return;
-    orderChatCurrent = order;
-    $("oc-title").textContent = `GThrift chat · ${GT.ordCode(order.id)}`;
-    $("oc-meta").innerHTML = `${esc(order.listing_title)} · ${GT.pkr(order.price)} · ${GT.pill(order.status, GT.orderLabel(order.status, order.my_role))}`;
-    $("oc-chat").innerHTML = `<p class="muted small">Loading private conversation…</p>`;
-    $("oc-body").value = "";
-    $("oc-image").value = "";
-    GT.setStatus(ocform, "", true);
-    if (!ocdlg.open) ocdlg.showModal();
-    const { data, error } = await sb.from("order_messages").select("*")
-      .eq("order_id", order.id).eq("audience_role", order.my_role).order("created_at");
-    if (error) {
-      $("oc-chat").innerHTML = `<p class="muted small">Couldn't load this conversation: ${esc(error.message)}</p>`;
-      return;
-    }
-    const rendered = [];
-    for (const m of data || []) {
-      let attachment = "";
-      if (m.attachment_path) {
-        const signed = await sb.storage.from("order-private").createSignedUrl(m.attachment_path, 300);
-        if (signed.error) console.error(signed.error);
-        else attachment = `<a href="${esc(signed.data.signedUrl)}" target="_blank" rel="noopener"><img class="order-attachment" src="${esc(signed.data.signedUrl)}" alt="Order chat attachment"></a>`;
-      }
-      rendered.push(`<div class="msg ${m.sender_id === uid ? "mine" : ""} ${m.sender_role === "admin" ? "team" : ""}">
-        <div class="msg-head"><strong>${m.sender_id === uid ? "You" : m.sender_role === "admin" ? "GThrift team" : "You"}</strong><span>${GT.time(m.created_at)}</span></div>
-        ${m.body ? `<div class="msg-body">${esc(m.body)}</div>` : ""}${attachment}
-      </div>`);
-    }
-    $("oc-chat").innerHTML = rendered.length ? rendered.join("") : `<p class="muted center small">No messages yet. Send a private message to GThrift.</p>`;
-    $("oc-chat").scrollTop = $("oc-chat").scrollHeight;
-  }
-
-  ocform.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const body = $("oc-body").value.trim();
-    const file = $("oc-image").files[0];
-    if (!body && !file) return GT.setStatus(ocform, "Write a message or attach an image.", false);
-    if (file && (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 5 * 1024 * 1024)) {
-      return GT.setStatus(ocform, "Choose a JPG, PNG, or WebP image up to 5 MB.", false);
-    }
-    const button = ocform.querySelector('[type="submit"]');
-    button.disabled = true;
-    try {
-      let path = "";
-      if (file) {
-        const ext = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }[file.type];
-        path = `${orderChatCurrent.id}/${orderChatCurrent.my_role}/${uid}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-        const upload = await sb.storage.from("order-private").upload(path, file, { contentType: file.type, upsert: false });
-        if (upload.error) throw upload.error;
-      }
-      const { error } = await sb.rpc("send_order_message", {
-        p_order: orderChatCurrent.id,
-        p_audience: orderChatCurrent.my_role,
-        p_body: body,
-        p_attachment_path: path
-      });
-      if (error) throw error;
-      const orderId = orderChatCurrent.id;
-      await loadOrders();
-      $("oc-body").value = "";
-      $("oc-image").value = "";
-      await openOrderChat(orderId);
-    } catch (error) {
-      GT.setStatus(ocform, "Couldn't send: " + error.message, false);
-    } finally {
-      button.disabled = false;
-    }
   });
 
   async function withdraw(id) {

@@ -11,26 +11,24 @@ Pakistan-focused marketplace for eligible gaming items. Static HTML/CSS/JS with 
 | Listing | `listing.html?id=…` | Item details, seller info, order/enquiry form |
 | Sell | `sell.html` | Sends sellers to sign up (or a simple form if Supabase is off) |
 | Seller login | `login.html` | Sign in, create account, reset password |
-| Seller dashboard | `dashboard.html` | Add/edit listings, respond to purchase requests, private order chats, payment proof, order status, profile |
-| Admin panel | `admin.html` | Listing review, order workflow, separate buyer/seller chats, image evidence, deal completion, CSV export |
+| Seller dashboard | `dashboard.html` | Add/edit/withdraw listings, image upload, review status, enquiries, orders, earnings, profile |
+| Admin panel | `admin.html` | Review queue, enquiries → orders, order status, all listings, sellers, revenue stats, CSV export |
 | How it works / Fees / Rules / Contact | | Process, 8% fee, policies, contact form |
 
 ## How the marketplace runs
 
 1. **Seller signs up** at `/login`, then adds a listing in the dashboard. It starts as *Waiting for review*.
 2. **You review it** in Admin → Review queue: *Approve & publish*, or *Reject* with a note the seller sees.
-3. **A buyer requests to buy** from the listing page. The seller gets an accept/decline prompt in their dashboard.
-4. **Accepting creates an order automatically.** The listing is reserved and both accounts see the order. The buyer and seller each have a separate private chat with GThrift; neither participant can see the other's chat.
-5. **Verify and complete the order:** seller submits the item for verification in their private chat; admin verifies it and asks the buyer to pay; buyer shares a transaction screenshot and confirms payment; admin verifies payment and delivers the item privately; buyer confirms receipt; admin records the payout and marks **Deal done**. Completed orders appear under Admin → Orders → Deals done.
+3. **A buyer sends an enquiry** from the listing page. It appears in Admin → Enquiries with the buyer's WhatsApp, and in the seller's dashboard without the buyer's number.
+4. **You click *Create order*.** The listing becomes *Reserved*, and the order gets an ID like `ORD-0001`.
+5. **You update the order status**: awaiting payment → paid → delivered → **completed**. On *completed* the listing is marked sold, the 8% commission is counted, and the seller sees their payout.
 6. **Admin → Export orders (CSV)** gives your transaction evidence for the traction report.
-
-Payments and payouts are manually coordinated by GThrift; the website does not process, hold, or release money through a payment gateway. Private order chat images use a restricted Supabase Storage bucket and signed URLs.
 
 The database enforces the rules itself, so they hold even if someone bypasses the website:
 - Sellers can't approve their own listings.
 - Editing a listing sends it back for review.
 - Sellers never see buyers' phone numbers.
-- Purchase orders are created by the database only after the listing seller accepts the buyer's request.
+- Only admins can create orders.
 
 ---
 
@@ -39,13 +37,12 @@ The database enforces the rules itself, so they hold even if someone bypasses th
 ### 1. Supabase (database + logins)
 1. Create a free account at https://supabase.com and click **New project**. Pick a region close to Pakistan, such as Mumbai/Singapore, and save the database password.
 2. Open **SQL Editor → New query**, paste all of `supabase/schema.sql`, and click **Run**. It should say "Success".
-3. Run `supabase/migrations/20261203_purchase_escrow.sql` in a new SQL Editor query to add seller acceptance, order workflow states, private order chats, and restricted image storage. For an existing deployment, apply only this migration (do not rerun the initial schema). Do not deploy this migration to production until you have reviewed and tested it.
-4. Go to **Project Settings → API**, copy the **Project URL** and the **anon public** key, and paste them into `assets/js/config.js` (`supabaseUrl`, `supabaseAnonKey`).
-5. Go to **Authentication → URL Configuration**:
+3. Go to **Project Settings → API**, copy the **Project URL** and the **anon public** key, and paste them into `assets/js/config.js` (`supabaseUrl`, `supabaseAnonKey`).
+4. Go to **Authentication → URL Configuration**:
    - **Site URL:** `https://yourdomain.com`
    - **Redirect URLs:** add `https://yourdomain.com/**`, `https://*.vercel.app/**` and `http://localhost:8000/**`
-6. Optional, in **Authentication → Providers → Email**: turn **Confirm email** off if you want sellers to start listing immediately without clicking an email link. Supabase's built-in email sender is limited to a few emails per hour.
-7. Make yourself admin. Sign up on your site with your email, then run this in the SQL Editor:
+5. Optional, in **Authentication → Providers → Email**: turn **Confirm email** off if you want sellers to start listing immediately without clicking an email link. Supabase's built-in email sender is limited to a few emails per hour.
+6. Make yourself admin. Sign up on your site with your email, then run this in the SQL Editor:
    ```sql
    update public.profiles set role = 'admin'
    where id = (select id from auth.users where email = 'you@example.com');
@@ -86,5 +83,3 @@ If Vercel shows different values, use Vercel's. Remove any old A/CNAME records o
 python -m http.server 8000
 ```
 Then open http://localhost:8000
-
-Localhost deliberately disables the configured Supabase connection and uses sample listings, so previewing the site cannot write to the connected live project. To test account/order flows, configure a separate Supabase test project and use its credentials locally.

@@ -118,13 +118,10 @@
       const canAsk = l.status === "available" || l.status === "reserved";
 
       if (!live) {
+        // Static/sample mode: WhatsApp only
         actions.innerHTML = canBuy
-          ? `<button class="btn btn-primary btn-block" type="button" data-demo-buy>Buy now</button>
-             <a class="btn btn-ghost btn-block" style="margin-top:.6rem" target="_blank" rel="noopener" href="${GT.waLink(`Hi GThrift, I have a question about ${code}: ${l.title}.`)}">Ask the seller a question</a>
-             <p class="notice small" id="demo-buy-note" role="status" hidden>Preview only: sample listings cannot create orders. On live listings, Buy now sends a request to the seller for acceptance.</p>`
+          ? `<a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="${GT.waLink(`Hi GThrift, I'm interested in listing ${code}: ${l.title} (${pkr(l.price)}).`)}">Ask on WhatsApp</a>`
           : `<button class="btn btn-ghost btn-block" disabled>Not available</button>`;
-        const demoBuy = actions.querySelector("[data-demo-buy]");
-        if (demoBuy) demoBuy.addEventListener("click", () => { document.getElementById("demo-buy-note").hidden = false; });
       } else {
         const sb = await GT.db();
         const session = await GT.session();
@@ -165,9 +162,9 @@
                 GT.setStatus(form, "", true);
                 const body = document.getElementById("enq-body");
                 if (mode === "buy") {
-                  document.getElementById("enq-help").innerHTML = `Request <strong>${esc(l.title)}</strong> for <strong>${pkr(l.price)}</strong>. The seller must accept before an order is created. GThrift will then guide both of you through private order chats and payment verification.`;
+                  document.getElementById("enq-help").innerHTML = `You're requesting to buy <strong>${esc(l.title)}</strong> for <strong>${pkr(l.price)}</strong>. GThrift will confirm on WhatsApp and send official payment details with an order ID.`;
                   document.getElementById("enq-label").textContent = "Note for the seller (optional)";
-                  document.getElementById("enq-submit").textContent = "Ask seller to accept";
+                  document.getElementById("enq-submit").textContent = "Send purchase request";
                   body.required = false;
                   body.placeholder = "e.g. My Steam trade link is …";
                 } else {
@@ -185,12 +182,13 @@
               if (!form.reportValidity()) return;
               const btn = document.getElementById("enq-submit");
               btn.disabled = true;
-              const text = document.getElementById("enq-body").value.trim();
+              const text = document.getElementById("enq-body").value.trim() ||
+                (mode === "buy" ? `I'd like to buy this item at ${pkr(l.price)}.` : "");
               const { data: tid, error } = await sb.rpc("start_enquiry", { p_listing: Number(l.id), p_intent: mode, p_body: text });
               btn.disabled = false;
               if (error) return GT.setStatus(form, error.message, false);
               GT.notifyTeam(mode === "buy" ? `Purchase request on ${code}` : `New question on ${code}`, { Listing: `${code} — ${l.title}`, Message: text });
-              form.innerHTML = `<div class="notice ok">${mode === "buy" ? "Purchase request sent to the seller. An order will be created automatically if they accept. Track the response and next steps in My account." : "Question sent! GThrift reviews it, then passes it to the seller."}
+              form.innerHTML = `<div class="notice ok">${mode === "buy" ? "Purchase request sent! GThrift will contact you on WhatsApp to confirm and share payment details." : "Question sent! GThrift reviews it, then passes it to the seller."}
                  <br><a href="dashboard.html?thread=${tid}">Track it in My account → Messages →</a></div>`;
             });
           }
